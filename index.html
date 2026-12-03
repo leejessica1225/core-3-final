@@ -140,13 +140,13 @@
       color: var(--bg-color);
     }
 
-    /* 오른쪽: Precise Language 출력 카드 (왼쪽 각 버블과 1:1 수평 높이 일치) */
+    /* 오른쪽: Precise Language 출력 카드 (왼쪽 8개 버블 높이와 1:1 일치) */
     .precise-box {
       grid-column: 3;
       width: 100%;
       border: var(--border-width) solid var(--primary-red);
       border-radius: 16px;
-      padding: 0 28px; /* 상하 패딩을 0으로 두어 1행부터 마지막 행까지 왼쪽 버블과 수평선 일치 */
+      padding: 0 28px;
       display: flex;
       flex-direction: column;
       gap: var(--row-gap);
@@ -155,7 +155,7 @@
     .precise-item {
       height: var(--row-height);
       display: flex;
-      align-items: center; /* 왼쪽 버블의 글자 세로 중앙과 완벽히 같은 높이에 배치 */
+      align-items: center;
       font-size: 22px;
       font-weight: 400;
       cursor: pointer;
@@ -288,7 +288,8 @@
       { id: 4, slang: "Slang", precise: "Exhausted, Defeated" },
       { id: 5, slang: "Slang", precise: "Anxious, Paranoid" },
       { id: 6, slang: "Slang", precise: "Desperate, Infatuated" },
-      { id: 7, slang: "Slang", precise: "Unhinged, Impulsive" }
+      { id: 7, slang: "Slang", precise: "Unhinged, Impulsive" },
+      { id: 8, slang: "Slang", precise: "Sensitive, Irritable" }
     ];
 
     const slangContainer = document.getElementById('slang-container');
