@@ -12,8 +12,8 @@
       --bg-color: #ffffff;
       --border-radius: 10px;
       --border-width: 1.5px;
-      --row-height: 46px;
-      --row-gap: 14px;
+      --bubble-height: 46px;
+      --bubble-gap: 12px; /* 버블끼리의 가로·세로 동일 간격 */
     }
 
     * {
@@ -108,30 +108,33 @@
       transform: scale(1.06);
     }
 
-    /* 왼쪽: Slang Bubbles 리스트 */
+    /* 왼쪽: Slang 헤더 너비 안에서 동일한 간격으로 차곡차곡 쌓이는 버블 컨테이너 */
     .slang-list {
       grid-column: 1;
+      width: 100%;
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: var(--row-gap);
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: var(--bubble-gap);
     }
 
     .slang-bubble {
-      height: var(--row-height);
+      height: var(--bubble-height);
       background-color: var(--bg-color);
       color: var(--primary-red);
       border: var(--border-width) solid var(--primary-red);
       border-radius: var(--border-radius);
-      padding: 0 22px;
+      padding: 0 18px;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       font-family: "pragmatica", sans-serif;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 400;
+      white-space: nowrap;
       cursor: pointer;
       transition: all 0.15s ease;
-      text-align: left;
     }
 
     .slang-bubble:hover,
@@ -140,7 +143,7 @@
       color: var(--bg-color);
     }
 
-    /* 오른쪽: Precise Language 출력 카드 (왼쪽 8개 버블 전체 높이 유지, 기본 줄간격 적용) */
+    /* 오른쪽: Precise Language 출력 카드 (왼쪽 쌓인 버블 전체 높이와 자동 일치) */
     .precise-box {
       grid-column: 3;
       width: 100%;
@@ -154,7 +157,7 @@
     .precise-text {
       font-size: 22px;
       font-weight: 400;
-      line-height: 1.4; /* 기본 줄간격 */
+      line-height: 1.4;
     }
 
     /* 하단 푸터 라인 */
@@ -206,8 +209,6 @@
         grid-column: 1;
       }
       .slang-list {
-        flex-direction: row;
-        flex-wrap: wrap;
         margin-bottom: 12px;
       }
       .precise-box {
@@ -251,7 +252,7 @@
       <!-- 1행 3열: Precise Language 헤더 -->
       <div class="lang-box" id="right-lang">Precise Language</div>
 
-      <!-- 2행 1열: Slang 버블 리스트 -->
+      <!-- 2행 1열: Slang 버블 리스트 (차곡차곡 쌓이는 구조) -->
       <div class="slang-list" id="slang-container"></div>
 
       <!-- 2행 3열: Precise Language 출력 박스 -->
@@ -272,17 +273,33 @@
     const DEFAULT_PLACEHOLDER = "Click a bubble to see its translation and alternatives.";
 
     /**
-     * 추후 각 버블에 맞는 번역과 대안 표현을 precise 속성에 채워 넣으시면 됩니다.
+     * 전달해주신 23개 슬랭 리스트입니다.
+     * 추후 각 단어의 번역과 대안 표현을 precise 속성에 채워 넣으시면 됩니다.
      */
     const dictionaryData = [
       { id: 1, slang: "Delulu", precise: "" },
-      { id: 2, slang: "Slang", precise: "" },
-      { id: 3, slang: "Slang", precise: "" },
-      { id: 4, slang: "Slang", precise: "" },
-      { id: 5, slang: "Slang", precise: "" },
-      { id: 6, slang: "Slang", precise: "" },
-      { id: 7, slang: "Slang", precise: "" },
-      { id: 8, slang: "Slang", precise: "" }
+      { id: 2, slang: "Sus", precise: "" },
+      { id: 3, slang: "Mid", precise: "" },
+      { id: 4, slang: "Bet", precise: "" },
+      { id: 5, slang: "Salty", precise: "" },
+      { id: 6, slang: "Cap", precise: "" },
+      { id: 7, slang: "Ick", precise: "" },
+      { id: 8, slang: "Tweaking", precise: "" },
+      { id: 9, slang: "Cooked", precise: "" },
+      { id: 10, slang: "Lock in", precise: "" },
+      { id: 11, slang: "Chopped", precise: "" },
+      { id: 12, slang: "Maxxing", precise: "" },
+      { id: 13, slang: "Lowkey", precise: "" },
+      { id: 14, slang: "Brainrot", precise: "" },
+      { id: 15, slang: "Ragebait", precise: "" },
+      { id: 16, slang: "Ghosted", precise: "" },
+      { id: 17, slang: "Fr", precise: "" },
+      { id: 18, slang: "IDK", precise: "" },
+      { id: 19, slang: "IKR", precise: "" },
+      { id: 20, slang: "TBH", precise: "" },
+      { id: 21, slang: "Unhinged", precise: "" },
+      { id: 22, slang: "Crashout", precise: "" },
+      { id: 23, slang: "Nonchalant", precise: "" }
     ];
 
     const slangContainer = document.getElementById('slang-container');
@@ -321,7 +338,6 @@
 
       if (activeId !== null) {
         const selectedItem = dictionaryData.find(item => item.id === activeId);
-        // 추후 precise 데이터가 채워지면 해당 내용을 보여주고, 비어 있으면 기본 안내 문구 유지
         preciseOutput.textContent = (selectedItem && selectedItem.precise) 
           ? selectedItem.precise 
           : DEFAULT_PLACEHOLDER;
