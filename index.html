@@ -7,13 +7,6 @@
   <!-- Adobe Fonts (Pragmatica) -->
   <link rel="stylesheet" href="https://use.typekit.net/vrt0xig.css">
   <style>
-    /* CSS 변수 애니메이션 등록 (배경색과 반전 텍스트 컬러 동기화용) */
-    @property --bg-color {
-      syntax: '<color>';
-      inherits: true;
-      initial-value: #ff001b;
-    }
-
     :root {
       --bg-color: #ff001b;
       --fg-color: #ffffff;
@@ -21,28 +14,6 @@
       --border-width: 1.5px;
       --bubble-height: 46px;
       --bubble-gap: 12px;
-    }
-
-    /* 6가지 지정 컬러 무한 순환 애니메이션 */
-    @keyframes bgColorCycle {
-      0%, 100% {
-        --bg-color: #ff001b;
-      }
-      16.66% {
-        --bg-color: #ff00c8;
-      }
-      33.33% {
-        --bg-color: #00f7ff;
-      }
-      50% {
-        --bg-color: #55ff00;
-      }
-      66.66% {
-        --bg-color: #a200ff;
-      }
-      83.33% {
-        --bg-color: #2424ff;
-      }
     }
 
     * {
@@ -62,7 +33,6 @@
       flex-direction: column;
       padding: 24px 48px;
       -webkit-font-smoothing: antialiased;
-      animation: bgColorCycle 24s ease-in-out infinite;
     }
 
     /* 일반 슬랭 버블용 통통 바운스 애니메이션 */
@@ -150,7 +120,7 @@
       cursor: pointer;
       background-color: transparent;
       color: var(--fg-color);
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, color 0.15s ease;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .logo-box:hover:not(.logo-popping) {
@@ -234,7 +204,7 @@
       font-weight: 400;
       white-space: nowrap;
       cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .slang-bubble:hover:not(.bouncing) {
@@ -375,6 +345,22 @@
   </main>
 
   <script>
+    /* 지정된 6가지 색상을 그라데이션 없이 딱딱 끊어서 순환 */
+    const THEME_COLORS = [
+      "#ff001b",
+      "#ff00c8",
+      "#00f7ff",
+      "#55ff00",
+      "#a200ff",
+      "#2424ff"
+    ];
+    let colorIndex = 0;
+
+    setInterval(() => {
+      colorIndex = (colorIndex + 1) % THEME_COLORS.length;
+      document.documentElement.style.setProperty('--bg-color', THEME_COLORS[colorIndex]);
+    }, 2500);
+
     const DEFAULT_PLACEHOLDER = "Click a bubble to see its translation and alternatives.";
 
     const dictionaryData = [
@@ -483,49 +469,4 @@
         particle.style.width = `${size}px`;
         particle.style.height = `${size}px`;
 
-        const angle = (Math.PI * 2 * i) / particleCount + (Math.random() * 0.28 - 0.14);
-        const startX = centerX + Math.cos(angle) * (rect.width * 0.32);
-        const startY = centerY + Math.sin(angle) * (rect.height * 0.32);
-
-        particle.style.left = `${startX}px`;
-        particle.style.top = `${startY}px`;
-        document.body.appendChild(particle);
-
-        const distance = 42 + Math.random() * 36;
-        const dx = Math.cos(angle) * distance;
-        const dy = Math.sin(angle) * distance;
-
-        requestAnimationFrame(() => {
-          particle.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.25)`;
-          particle.style.opacity = '0';
-        });
-
-        setTimeout(() => particle.remove(), 500);
-      }
-    }
-
-    const logoBoxes = document.querySelectorAll('.logo-box');
-    const logoTimers = new WeakMap();
-
-    logoBoxes.forEach((box) => {
-      box.addEventListener('click', () => {
-        const rect = box.getBoundingClientRect();
-        spawnParticles(rect);
-
-        box.classList.remove('logo-popping');
-        void box.offsetWidth;
-        box.classList.add('logo-popping');
-
-        clearTimeout(logoTimers.get(box));
-        const timer = setTimeout(() => {
-          box.classList.remove('logo-popping');
-        }, 420);
-        logoTimers.set(box, timer);
-      });
-    });
-
-    // 초기 렌더링
-    renderBubbles();
-  </script>
-</body>
-</html>
+        const angle = (Math.PI * 2 * i) / particleCount + (Math.random() * 0.28 - 0.14
