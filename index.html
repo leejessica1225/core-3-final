@@ -415,8 +415,8 @@
     let activeId = null;
     let typingTimer = null;
 
-    /* 타자 효과(Typewriter) 함수 */
-    function typeText(text, speed = 28) {
+    /* 페이지 최초 로드 시 한 번만 실행되는 타자 효과(Typewriter) 함수 */
+    function typeTextOnce(text, speed = 28) {
       clearTimeout(typingTimer);
       preciseOutput.innerHTML = '';
 
@@ -434,7 +434,6 @@
           index++;
           typingTimer = setTimeout(step, speed);
         } else {
-          // 타이핑 완료 후 커서 자연스럽게 제거
           setTimeout(() => {
             if (cursor.parentNode) cursor.remove();
           }, 450);
@@ -485,6 +484,8 @@
     }
 
     function updateUI() {
+      clearTimeout(typingTimer);
+
       const bubbles = document.querySelectorAll('.slang-bubble');
       bubbles.forEach(b => {
         b.classList.toggle('active', Number(b.dataset.id) === activeId);
@@ -492,14 +493,11 @@
 
       if (activeId !== null) {
         const selectedItem = dictionaryData.find(item => item.id === activeId);
-        if (selectedItem && selectedItem.precise) {
-          clearTimeout(typingTimer);
-          preciseOutput.textContent = selectedItem.precise;
-        } else {
-          typeText(DEFAULT_PLACEHOLDER);
-        }
+        preciseOutput.textContent = (selectedItem && selectedItem.precise)
+          ? selectedItem.precise
+          : DEFAULT_PLACEHOLDER;
       } else {
-        typeText(DEFAULT_PLACEHOLDER);
+        preciseOutput.textContent = DEFAULT_PLACEHOLDER;
       }
     }
 
@@ -564,9 +562,9 @@
       });
     });
 
-    // 초기 렌더링 및 첫 화면 타자 효과 실행
+    // 초기 렌더링 및 웹사이트 첫 로드 시 한 번만 타자 효과 실행
     renderBubbles();
-    typeText(DEFAULT_PLACEHOLDER);
+    typeTextOnce(DEFAULT_PLACEHOLDER);
   </script>
 </body>
 </html>
