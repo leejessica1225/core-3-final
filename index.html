@@ -32,16 +32,17 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding: 24px 48px;
+      padding: 24px 48px 36px;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* 좌측 상단 로고 */
+    /* 좌측 상단 로고 (크기 확대) */
     .logo-header {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
       gap: 8px;
+      margin-bottom: 24px;
     }
 
     .logo-row {
@@ -60,13 +61,11 @@
       user-select: none;
     }
 
-    /* 메인 번역기 컨테이너: margin: auto를 통해 로고 아래 간격과 바닥 간격을 동일하게 배분 */
+    /* 메인 번역기 컨테이너 */
     .translator-wrapper {
       width: 100%;
       max-width: 1120px;
-      margin: auto;
-      padding-top: 24px;
-      padding-bottom: 24px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
     }
@@ -141,7 +140,7 @@
       color: var(--bg-color);
     }
 
-    /* 오른쪽: Precise Language 출력 카드 */
+    /* 오른쪽: Precise Language 출력 카드 (왼쪽 8개 버블 높이와 1:1 일치) */
     .precise-box {
       grid-column: 3;
       width: 100%;
@@ -196,15 +195,11 @@
     /* 반응형 모바일 대응 */
     @media (max-width: 768px) {
       body {
-        padding: 20px;
+        padding: 20px 20px 28px;
       }
       .logo-box {
         font-size: 24px;
         padding: 5px 12px;
-      }
-      .translator-wrapper {
-        margin: 24px auto;
-        padding: 0;
       }
       .translator-grid {
         grid-template-columns: 1fr;
