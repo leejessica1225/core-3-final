@@ -384,7 +384,7 @@
     const DEFAULT_PLACEHOLDER = "Click a bubble to see its translation and alternatives.";
 
     const dictionaryData = [
-      { id: 1, slang: "Delulu", precise: "" },
+      { id: 1, slang: "Delulu", precise: "Unrealistic or overly hopeful, especially when you convince yourself something will happen just because you want it to." },
       { id: 2, slang: "Sus", precise: "" },
       { id: 3, slang: "Mid", precise: "" },
       { id: 4, slang: "Bet", precise: "" },
@@ -415,8 +415,8 @@
     let activeId = null;
     let typingTimer = null;
 
-    /* 페이지 최초 로드 시 한 번만 실행되는 타자 효과(Typewriter) 함수 */
-    function typeTextOnce(text, speed = 28) {
+    /* 타자 효과(Typewriter) 함수 */
+    function typeText(text, speed = 22) {
       clearTimeout(typingTimer);
       preciseOutput.innerHTML = '';
 
@@ -493,9 +493,11 @@
 
       if (activeId !== null) {
         const selectedItem = dictionaryData.find(item => item.id === activeId);
-        preciseOutput.textContent = (selectedItem && selectedItem.precise)
-          ? selectedItem.precise
-          : DEFAULT_PLACEHOLDER;
+        if (selectedItem && selectedItem.precise) {
+          typeText(selectedItem.precise, 20);
+        } else {
+          preciseOutput.textContent = DEFAULT_PLACEHOLDER;
+        }
       } else {
         preciseOutput.textContent = DEFAULT_PLACEHOLDER;
       }
@@ -564,7 +566,7 @@
 
     // 초기 렌더링 및 웹사이트 첫 로드 시 한 번만 타자 효과 실행
     renderBubbles();
-    typeTextOnce(DEFAULT_PLACEHOLDER);
+    typeText(DEFAULT_PLACEHOLDER, 28);
   </script>
 </body>
 </html>
