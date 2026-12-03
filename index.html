@@ -58,45 +58,41 @@
       animation: bubbleBounce 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* 좌측 상단 로고 전용: 통통 튀며 제자리 유지 */
-    @keyframes logoDynamicPop {
+    /* 좌측 상단 로고 전용: 초기 팝 + 바운스 애니메이션 (사라지지 않고 제자리 유지) */
+    @keyframes logoPop {
       0% {
-        transform: scale(1) rotate(0deg);
+        transform: scale(1);
       }
-      22% {
-        transform: scale(1.22) rotate(-2.5deg);
+      35% {
+        transform: scale(1.22);
         background-color: var(--primary-red);
         color: var(--bg-color);
       }
-      48% {
-        transform: scale(0.9) rotate(2deg);
-        background-color: var(--primary-red);
-        color: var(--bg-color);
+      65% {
+        transform: scale(0.92);
       }
-      72% {
-        transform: scale(1.06) rotate(-0.8deg);
-        background-color: var(--bg-color);
-        color: var(--primary-red);
+      85% {
+        transform: scale(1.04);
       }
       100% {
-        transform: scale(1) rotate(0deg);
-        background-color: var(--bg-color);
-        color: var(--primary-red);
+        transform: scale(1);
       }
     }
 
     .logo-popping {
-      animation: logoDynamicPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: logoPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       z-index: 10;
     }
 
-    /* 방사형 터짐 선 래퍼 */
-    .pop-burst-lines {
+    /* 존재감을 높인 원형 파편(파티클) 스타일 */
+    .pop-particle {
       position: fixed;
+      border-radius: 50%;
+      background-color: var(--primary-red);
       pointer-events: none;
       z-index: 999;
       transform: translate(-50%, -50%);
-      will-change: transform, opacity;
+      transition: transform 0.55s cubic-bezier(0.14, 0.88, 0.28, 1), opacity 0.55s ease-out;
     }
 
     /* 좌측 상단 로고 */
@@ -299,7 +295,7 @@
 </head>
 <body>
 
-  <!-- 좌측 상단 로고 (클릭 시 방사형 팝 선만 팡팡 터지는 모션) -->
+  <!-- 좌측 상단 로고 (존재감 강화 원형 파편 + 통통 바운스 모션) -->
   <header class="logo-header">
     <div class="logo-row">
       <div class="logo-box">Internet</div>
@@ -443,89 +439,40 @@
       updateUI();
     });
 
-    /* 사진 속 5~6갈래 짧은 방사형 터짐 선(Pop Lines) SVG */
-    function createPopBurstLinesSVG(variant) {
-      if (variant === 0) {
-        // 6갈래 방사형 선
-        return `
-          <svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M32 7L32.3 16.5" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M53.5 19.5L45.2 24" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M50.5 46.5L43 41.5" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M31.5 57L32 48" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M13 46L20.5 41" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M10.5 21.5L19 25" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
-        `;
-      } else {
-        // 5갈래 방사형 선
-        return `
-          <svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M33 8L32.2 18" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M54 24L44.8 27.2" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M45.5 51L39.8 43" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M17.5 50.5L23.5 42.8" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M10 25.5L19.2 28" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
-        `;
-      }
-    }
-
-    /* 개별 방사형 선 스파크 생성 */
-    function spawnSinglePopBurst(x, y, size, rotateDeg) {
-      const burst = document.createElement('div');
-      burst.className = 'pop-burst-lines';
-      burst.style.width = `${size}px`;
-      burst.style.height = `${size}px`;
-      burst.style.left = `${x}px`;
-      burst.style.top = `${y}px`;
-      burst.innerHTML = createPopBurstLinesSVG(Math.random() > 0.5 ? 0 : 1);
-      document.body.appendChild(burst);
-
-      const anim = burst.animate([
-        {
-          transform: `translate(-50%, -50%) scale(0.45) rotate(${rotateDeg}deg)`,
-          opacity: 1
-        },
-        {
-          transform: `translate(-50%, -50%) scale(1.08) rotate(${rotateDeg + 6}deg)`,
-          opacity: 1,
-          offset: 0.5
-        },
-        {
-          transform: `translate(-50%, -50%) scale(1.28) rotate(${rotateDeg + 12}deg)`,
-          opacity: 0
-        }
-      ], {
-        duration: 360,
-        easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-        fill: 'forwards'
-      });
-
-      anim.onfinish = () => burst.remove();
-    }
-
-    /* 좌측 상단 로고 클릭 시 주변 여러 군데서 방사형 선만 팡! 팡! 터지는 모션 */
-    function triggerPopLinesOnly(rect) {
+    /* 존재감을 살짝 높인 원형 파편(14개, 7~11px) 생성 로직 */
+    function spawnParticles(rect) {
       const centerX = rect.left + rect.width / 2;
       const centerY = rect.top + rect.height / 2;
-      const burstCount = 6; // 로고 주변에 터지는 방사형 스파크 개수
+      const particleCount = 14;
 
-      for (let i = 0; i < burstCount; i++) {
-        const angle = (Math.PI * 2 * i) / burstCount + (Math.random() * 0.4 - 0.2);
-        // 로고 테두리 바깥쪽 주변 위치 계산
-        const offsetX = Math.cos(angle) * (rect.width * 0.52 + Math.random() * 18);
-        const offsetY = Math.sin(angle) * (rect.height * 0.65 + Math.random() * 14);
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('span');
+        particle.className = 'pop-particle';
 
-        const popX = centerX + offsetX;
-        const popY = centerY + offsetY;
-        const size = 34 + Math.random() * 22; // 크고 작은 스파크 혼합
-        const rotateDeg = Math.floor(Math.random() * 360);
-        const delay = i * 35; // 미세한 시차를 두어 팡! 팡! 리듬감 있게 터짐
+        // 크고 작은 원형 파편 혼합 (7px ~ 11px)
+        const size = 7 + Math.random() * 4;
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
 
-        setTimeout(() => {
-          spawnSinglePopBurst(popX, popY, size, rotateDeg);
-        }, delay);
+        const angle = (Math.PI * 2 * i) / particleCount + (Math.random() * 0.3 - 0.15);
+        // 박스에 가려지지 않도록 테두리 안쪽 경계에서 바로 튀어나오게 시작점 배치
+        const startX = centerX + Math.cos(angle) * (rect.width * 0.32);
+        const startY = centerY + Math.sin(angle) * (rect.height * 0.28);
+
+        particle.style.left = `${startX}px`;
+        particle.style.top = `${startY}px`;
+        document.body.appendChild(particle);
+
+        const distance = 48 + Math.random() * 40;
+        const dx = Math.cos(angle) * distance;
+        const dy = Math.sin(angle) * distance;
+
+        requestAnimationFrame(() => {
+          particle.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.25)`;
+          particle.style.opacity = '0';
+        });
+
+        setTimeout(() => particle.remove(), 560);
       }
     }
 
@@ -535,7 +482,7 @@
     logoBoxes.forEach((box) => {
       box.addEventListener('click', () => {
         const rect = box.getBoundingClientRect();
-        triggerPopLinesOnly(rect);
+        spawnParticles(rect);
 
         box.classList.remove('logo-popping');
         void box.offsetWidth;
@@ -544,7 +491,7 @@
         clearTimeout(logoTimers.get(box));
         const timer = setTimeout(() => {
           box.classList.remove('logo-popping');
-        }, 500);
+        }, 420);
         logoTimers.set(box, timer);
       });
     });
