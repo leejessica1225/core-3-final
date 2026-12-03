@@ -90,13 +90,12 @@
       z-index: 10;
     }
 
-    /* 손그림 비눗방울 파티클 래퍼 */
-    .soap-bubble-particle {
+    /* 방사형 터짐 선 래퍼 */
+    .pop-burst-lines {
       position: fixed;
       pointer-events: none;
       z-index: 999;
-      transform: translate(-50%, -50%) scale(0.2);
-      opacity: 0;
+      transform: translate(-50%, -50%);
       will-change: transform, opacity;
     }
 
@@ -300,7 +299,7 @@
 </head>
 <body>
 
-  <!-- 좌측 상단 로고 (클릭 시 손그림 비눗방울들이 퍼지며 팡 터지는 모션) -->
+  <!-- 좌측 상단 로고 (클릭 시 방사형 팝 선만 팡팡 터지는 모션) -->
   <header class="logo-header">
     <div class="logo-row">
       <div class="logo-box">Internet</div>
@@ -444,96 +443,89 @@
       updateUI();
     });
 
-    /* 손그림 비눗방울 SVG 생성기 (시안처럼 비정형 원 + 내부 반짝임 곡선) */
-    function createHandDrawnBubbleSVG(isLarge) {
-      if (isLarge) {
-        // 큰 비눗방울 (두 갈래 내부 하이라이트 포함)
+    /* 사진 속 5~6갈래 짧은 방사형 터짐 선(Pop Lines) SVG */
+    function createPopBurstLinesSVG(variant) {
+      if (variant === 0) {
+        // 6갈래 방사형 선
         return `
           <svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M31.5 5.2C46.8 4.6 58.6 15.8 59.1 31.2C59.6 46.9 47.4 58.5 31.8 58.9C16.1 59.3 5.1 47.5 4.8 31.8C4.5 16.4 16.5 5.8 31.5 5.2Z" 
-                  stroke="#ff001b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="#ffffff" fill-opacity="0.85"/>
-            <path d="M14.5 33.5C13.8 24.5 19.8 15.6 29.2 13.8" 
-                  stroke="#ff001b" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M34.5 50.2C42.2 49.4 48.2 43.8 49.8 36.5" 
-                  stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M32 7L32.3 16.5" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M53.5 19.5L45.2 24" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M50.5 46.5L43 41.5" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M31.5 57L32 48" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M13 46L20.5 41" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M10.5 21.5L19 25" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
           </svg>
         `;
       } else {
-        // 작은 물방울 (미니 링 + 작은 하이라이트 점/곡선)
+        // 5갈래 방사형 선
         return `
-          <svg viewBox="0 0 32 32" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M16.2 4.2C23.1 4.5 28.2 9.6 27.9 16.4C27.6 23.1 22.3 28.1 15.6 27.8C8.9 27.5 4.1 22.4 4.3 15.7C4.5 9.1 9.5 3.9 16.2 4.2Z" 
-                  stroke="#ff001b" stroke-width="2.4" stroke-linecap="round" fill="#ffffff" fill-opacity="0.85"/>
-            <path d="M10.5 14.5C10.8 11.5 12.8 9.6 15.5 9.2" 
-                  stroke="#ff001b" stroke-width="2" stroke-linecap="round"/>
+          <svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 8L32.2 18" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M54 24L44.8 27.2" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M45.5 51L39.8 43" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M17.5 50.5L23.5 42.8" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M10 25.5L19.2 28" stroke="#ff001b" stroke-width="2.2" stroke-linecap="round"/>
           </svg>
         `;
       }
     }
 
-    /* 좌측 상단 로고 클릭 시 손그림 비눗방울들이 퍼져나가며 팡 터지는 모션 */
-    function triggerSoapBubbleBurst(rect) {
+    /* 개별 방사형 선 스파크 생성 */
+    function spawnSinglePopBurst(x, y, size, rotateDeg) {
+      const burst = document.createElement('div');
+      burst.className = 'pop-burst-lines';
+      burst.style.width = `${size}px`;
+      burst.style.height = `${size}px`;
+      burst.style.left = `${x}px`;
+      burst.style.top = `${y}px`;
+      burst.innerHTML = createPopBurstLinesSVG(Math.random() > 0.5 ? 0 : 1);
+      document.body.appendChild(burst);
+
+      const anim = burst.animate([
+        {
+          transform: `translate(-50%, -50%) scale(0.45) rotate(${rotateDeg}deg)`,
+          opacity: 1
+        },
+        {
+          transform: `translate(-50%, -50%) scale(1.08) rotate(${rotateDeg + 6}deg)`,
+          opacity: 1,
+          offset: 0.5
+        },
+        {
+          transform: `translate(-50%, -50%) scale(1.28) rotate(${rotateDeg + 12}deg)`,
+          opacity: 0
+        }
+      ], {
+        duration: 360,
+        easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+        fill: 'forwards'
+      });
+
+      anim.onfinish = () => burst.remove();
+    }
+
+    /* 좌측 상단 로고 클릭 시 주변 여러 군데서 방사형 선만 팡! 팡! 터지는 모션 */
+    function triggerPopLinesOnly(rect) {
       const centerX = rect.left + rect.width / 2;
       const centerY = rect.top + rect.height / 2;
-      const bubbleCount = 10;
+      const burstCount = 6; // 로고 주변에 터지는 방사형 스파크 개수
 
-      for (let i = 0; i < bubbleCount; i++) {
-        const isLarge = i % 3 === 0; // 큰 방울과 작은 방울이 어우러지도록 배치
-        const size = isLarge ? (28 + Math.random() * 14) : (13 + Math.random() * 9);
+      for (let i = 0; i < burstCount; i++) {
+        const angle = (Math.PI * 2 * i) / burstCount + (Math.random() * 0.4 - 0.2);
+        // 로고 테두리 바깥쪽 주변 위치 계산
+        const offsetX = Math.cos(angle) * (rect.width * 0.52 + Math.random() * 18);
+        const offsetY = Math.sin(angle) * (rect.height * 0.65 + Math.random() * 14);
 
-        const el = document.createElement('div');
-        el.className = 'soap-bubble-particle';
-        el.style.width = `${size}px`;
-        el.style.height = `${size}px`;
-        el.innerHTML = createHandDrawnBubbleSVG(isLarge);
+        const popX = centerX + offsetX;
+        const popY = centerY + offsetY;
+        const size = 34 + Math.random() * 22; // 크고 작은 스파크 혼합
+        const rotateDeg = Math.floor(Math.random() * 360);
+        const delay = i * 35; // 미세한 시차를 두어 팡! 팡! 리듬감 있게 터짐
 
-        // 로고 박스 테두리 주변에서 시작하도록 분산 배치
-        const angle = (Math.PI * 2 * i) / bubbleCount + (Math.random() * 0.45 - 0.22);
-        const startOffsetX = Math.cos(angle) * (rect.width * 0.36);
-        const startOffsetY = Math.sin(angle) * (rect.height * 0.32);
-
-        const startX = centerX + startOffsetX;
-        const startY = centerY + startOffsetY;
-        const rotateDeg = Math.floor(Math.random() * 60 - 30);
-
-        el.style.left = `${startX}px`;
-        el.style.top = `${startY}px`;
-        document.body.appendChild(el);
-
-        // 바깥쪽으로 둥실 퍼져나가는 이동 거리
-        const travelDist = (isLarge ? 42 : 52) + Math.random() * 38;
-        const endX = Math.cos(angle) * travelDist;
-        const endY = Math.sin(angle) * travelDist - 10; // 살짝 위로 떠오르는 느낌 추가
-        const duration = 520 + Math.random() * 180;
-
-        // Web Animations API로 부풀어 오름 -> 둥실 이동 -> 팡 터지며 사라짐 구현
-        const anim = el.animate([
-          {
-            transform: `translate(-50%, -50%) scale(0.2) rotate(${rotateDeg}deg)`,
-            opacity: 0
-          },
-          {
-            transform: `translate(calc(-50% + ${endX * 0.45}px), calc(-50% + ${endY * 0.45}px)) scale(1.05) rotate(${rotateDeg + 10}deg)`,
-            opacity: 1,
-            offset: 0.35
-          },
-          {
-            transform: `translate(calc(-50% + ${endX * 0.88}px), calc(-50% + ${endY * 0.88}px)) scale(1.12) rotate(${rotateDeg + 18}deg)`,
-            opacity: 0.95,
-            offset: 0.78
-          },
-          {
-            // 마지막에 순간적으로 팽창하며 팡 터져 사라짐
-            transform: `translate(calc(-50% + ${endX}px), calc(-50% + ${endY}px)) scale(1.45) rotate(${rotateDeg + 25}deg)`,
-            opacity: 0
-          }
-        ], {
-          duration: duration,
-          easing: 'cubic-bezier(0.18, 0.89, 0.32, 1.15)',
-          fill: 'forwards'
-        });
-
-        anim.onfinish = () => el.remove();
+        setTimeout(() => {
+          spawnSinglePopBurst(popX, popY, size, rotateDeg);
+        }, delay);
       }
     }
 
@@ -543,7 +535,7 @@
     logoBoxes.forEach((box) => {
       box.addEventListener('click', () => {
         const rect = box.getBoundingClientRect();
-        triggerSoapBubbleBurst(rect);
+        triggerPopLinesOnly(rect);
 
         box.classList.remove('logo-popping');
         void box.offsetWidth;
