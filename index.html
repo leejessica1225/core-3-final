@@ -33,7 +33,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* 좌측 상단 로고 (세번째 이미지 참고) */
+    /* 좌측 상단 로고 */
     .logo-header {
       display: flex;
       flex-direction: column;
@@ -58,7 +58,7 @@
       user-select: none;
     }
 
-    /* 메인 번역기 컨테이너 (첫번째 & 두번째 이미지 구조 결합) */
+    /* 메인 번역기 컨테이너 */
     .translator-wrapper {
       width: 100%;
       max-width: 1120px;
@@ -95,19 +95,19 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 8px;
+      padding: 6px;
       transition: transform 0.2s ease;
     }
 
     .swap-btn:hover {
-      transform: scale(1.1);
+      transform: scale(1.06);
     }
 
     /* 메인 컨텐츠 영역 (좌측 Slang Bubbles / 우측 Precise Language Box) */
     .content-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 48px; /* 중앙 화살표 여백과 맞춘 간격 */
+      gap: 84px; /* 중앙 화살표 너비에 맞춘 간격 */
       align-items: stretch;
       margin-bottom: 32px;
     }
@@ -159,7 +159,7 @@
       transition: opacity 0.15s ease, transform 0.15s ease;
     }
 
-    /* 특정 버블 선택 시 나머지 항목 흐리게 처리 (인터랙션 효과) */
+    /* 특정 버블 선택 시 나머지 항목 흐리게 처리 */
     .precise-box.has-selection .precise-item {
       opacity: 0.25;
     }
@@ -169,7 +169,7 @@
       font-weight: 700; /* Pragmatica Bold */
     }
 
-    /* 하단 푸터 라인 (첫번째 & 두번째 이미지 하단 참조) */
+    /* 하단 푸터 라인 */
     .translator-footer {
       display: flex;
       align-items: center;
@@ -201,6 +201,9 @@
       }
       .swap-btn {
         transform: rotate(90deg);
+      }
+      .swap-btn:hover {
+        transform: rotate(90deg) scale(1.06);
       }
       .content-grid {
         grid-template-columns: 1fr;
@@ -236,10 +239,12 @@
     <div class="lang-bar">
       <div class="lang-box" id="left-lang">Slang</div>
       <button class="swap-btn" id="swap-btn" aria-label="Swap languages" title="Reset selection">
-        <!-- 두번째 이미지 스타일의 얇은 양방향 화살표 SVG -->
-        <svg width="36" height="24" viewBox="0 0 36 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M2 7H34M34 7L28 1.5M34 7L28 12.5" stroke="#ff001b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M34 17H2M2 17L8 11.5M2 17L8 22.5" stroke="#ff001b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- 굵고 긴 양방향 화살표 SVG (위 -> / 아래 <-) -->
+        <svg width="72" height="36" viewBox="0 0 72 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- 위쪽 오른쪽 화살표 (->) -->
+          <path d="M0 7.7H58V2.5L72 9.5L58 16.5V11.3H0V7.7Z" fill="#ff001b"/>
+          <!-- 아래쪽 왼쪽 화살표 (<-) -->
+          <path d="M72 24.7H14V19.5L0 26.5L14 33.5V28.3H72V24.7Z" fill="#ff001b"/>
         </svg>
       </button>
       <div class="lang-box" id="right-lang">Precise Language</div>
@@ -265,7 +270,6 @@
   <script>
     /**
      * 추후 실제 데이터로 교체할 때 아래 배열의 slang과 precise 값만 수정하면 됩니다.
-     * 현재는 두번째 레퍼런스 이미지의 플레이스홀더 구성을 그대로 반영했습니다.
      */
     const dictionaryData = [
       { id: 1, slang: "Delulu", precise: "Unrealistic, Imaginative" },
@@ -308,7 +312,7 @@
       });
     }
 
-    // 클릭 시 해당 슬랭과 뜻을 매칭하여 하이라이트하는 기능 (다시 클릭하면 전체 보기)
+    // 클릭 시 해당 슬랭과 뜻을 매칭하여 하이라이트하는 기능
     function toggleSelection(id) {
       if (activeId === id) {
         activeId = null;
