@@ -94,6 +94,26 @@
       transition: transform 0.48s cubic-bezier(0.14, 0.9, 0.28, 1), opacity 0.48s ease-out;
     }
 
+    /* 타자기 커서 깜빡임 */
+    @keyframes blinkCursor {
+      0%, 49% {
+        opacity: 1;
+      }
+      50%, 100% {
+        opacity: 0;
+      }
+    }
+
+    .typing-cursor {
+      display: inline-block;
+      width: 1.5px;
+      height: 1.05em;
+      background-color: var(--fg-color);
+      vertical-align: -0.15em;
+      margin-left: 2px;
+      animation: blinkCursor 0.7s infinite;
+    }
+
     /* 좌측 상단 로고 */
     .logo-header {
       display: flex;
@@ -332,7 +352,7 @@
 
       <!-- 2행 3열: Precise Language 출력 박스 -->
       <div class="precise-box" id="precise-container">
-        <p class="precise-text" id="precise-output">Click a bubble to see its translation and alternatives.</p>
+        <p class="precise-text" id="precise-output"></p>
       </div>
     </div>
 
@@ -393,6 +413,35 @@
     const preciseOutput = document.getElementById('precise-output');
     const swapBtn = document.getElementById('swap-btn');
     let activeId = null;
+    let typingTimer = null;
+
+    /* 타자 효과(Typewriter) 함수 */
+    function typeText(text, speed = 28) {
+      clearTimeout(typingTimer);
+      preciseOutput.innerHTML = '';
+
+      const textNode = document.createTextNode('');
+      const cursor = document.createElement('span');
+      cursor.className = 'typing-cursor';
+
+      preciseOutput.appendChild(textNode);
+      preciseOutput.appendChild(cursor);
+
+      let index = 0;
+      function step() {
+        if (index < text.length) {
+          textNode.nodeValue += text.charAt(index);
+          index++;
+          typingTimer = setTimeout(step, speed);
+        } else {
+          // 타이핑 완료 후 커서 자연스럽게 제거
+          setTimeout(() => {
+            if (cursor.parentNode) cursor.remove();
+          }, 450);
+        }
+      }
+      step();
+    }
 
     /* 일반 슬랭 버블용 통통 바운스 모션 */
     const bounceTimers = new WeakMap();
@@ -443,11 +492,14 @@
 
       if (activeId !== null) {
         const selectedItem = dictionaryData.find(item => item.id === activeId);
-        preciseOutput.textContent = (selectedItem && selectedItem.precise) 
-          ? selectedItem.precise 
-          : DEFAULT_PLACEHOLDER;
+        if (selectedItem && selectedItem.precise) {
+          clearTimeout(typingTimer);
+          preciseOutput.textContent = selectedItem.precise;
+        } else {
+          typeText(DEFAULT_PLACEHOLDER);
+        }
       } else {
-        preciseOutput.textContent = DEFAULT_PLACEHOLDER;
+        typeText(DEFAULT_PLACEHOLDER);
       }
     }
 
@@ -512,8 +564,9 @@
       });
     });
 
-    // 초기 렌더링
+    // 초기 렌더링 및 첫 화면 타자 효과 실행
     renderBubbles();
+    typeText(DEFAULT_PLACEHOLDER);
   </script>
 </body>
 </html>
