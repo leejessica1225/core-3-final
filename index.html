@@ -469,4 +469,49 @@
         particle.style.width = `${size}px`;
         particle.style.height = `${size}px`;
 
-        const angle = (Math.PI * 2 * i) / particleCount + (Math.random() * 0.28 - 0.14
+        const angle = (Math.PI * 2 * i) / particleCount + (Math.random() * 0.28 - 0.14);
+        const startX = centerX + Math.cos(angle) * (rect.width * 0.32);
+        const startY = centerY + Math.sin(angle) * (rect.height * 0.32);
+
+        particle.style.left = `${startX}px`;
+        particle.style.top = `${startY}px`;
+        document.body.appendChild(particle);
+
+        const distance = 42 + Math.random() * 36;
+        const dx = Math.cos(angle) * distance;
+        const dy = Math.sin(angle) * distance;
+
+        requestAnimationFrame(() => {
+          particle.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.25)`;
+          particle.style.opacity = '0';
+        });
+
+        setTimeout(() => particle.remove(), 500);
+      }
+    }
+
+    const logoBoxes = document.querySelectorAll('.logo-box');
+    const logoTimers = new WeakMap();
+
+    logoBoxes.forEach((box) => {
+      box.addEventListener('click', () => {
+        const rect = box.getBoundingClientRect();
+        spawnParticles(rect);
+
+        box.classList.remove('logo-popping');
+        void box.offsetWidth;
+        box.classList.add('logo-popping');
+
+        clearTimeout(logoTimers.get(box));
+        const timer = setTimeout(() => {
+          box.classList.remove('logo-popping');
+        }, 420);
+        logoTimers.set(box, timer);
+      });
+    });
+
+    // 초기 렌더링
+    renderBubbles();
+  </script>
+</body>
+</html>
