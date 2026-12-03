@@ -114,6 +114,33 @@
       animation: blinkCursor 0.7s infinite;
     }
 
+    /* 대체 표현 영역 페이드-팝 등장 애니메이션 */
+    @keyframes altFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes altBubblePop {
+      0% {
+        opacity: 0;
+        transform: scale(0.82);
+      }
+      70% {
+        opacity: 1;
+        transform: scale(1.05);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
     /* 좌측 상단 로고 */
     .logo-header {
       display: flex;
@@ -255,6 +282,40 @@
       line-height: 1.4;
     }
 
+    /* 한 줄 띄우고 나오는 대체 표현(You can use:) + 버블 영역 */
+    .alternatives-row {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      animation: altFadeIn 0.28s ease forwards;
+    }
+
+    .alternatives-label {
+      font-size: 21px;
+      font-weight: 400;
+      line-height: 1.4;
+      margin-right: 2px;
+    }
+
+    .alt-bubble {
+      height: 40px;
+      border: var(--border-width) solid var(--fg-color);
+      border-radius: var(--border-radius);
+      padding: 0 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 400;
+      color: var(--fg-color);
+      background-color: transparent;
+      white-space: nowrap;
+      opacity: 0;
+      animation: altBubblePop 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
     /* 하단 푸터 라인 */
     .translator-footer {
       display: flex;
@@ -384,40 +445,75 @@
     const DEFAULT_PLACEHOLDER = "Click a bubble to see its translation and alternatives.";
 
     const dictionaryData = [
-      { id: 1, slang: "Delulu", precise: "Unrealistic or overly hopeful, especially when you convince yourself something will happen just because you want it to." },
-      { id: 2, slang: "Sus", precise: "" },
-      { id: 3, slang: "Mid", precise: "" },
-      { id: 4, slang: "Bet", precise: "" },
-      { id: 5, slang: "Salty", precise: "" },
-      { id: 6, slang: "Cap", precise: "" },
-      { id: 7, slang: "Ick", precise: "" },
-      { id: 8, slang: "Tweaking", precise: "" },
-      { id: 9, slang: "Cooked", precise: "" },
-      { id: 10, slang: "Lock in", precise: "" },
-      { id: 11, slang: "Chopped", precise: "" },
-      { id: 12, slang: "Maxxing", precise: "" },
-      { id: 13, slang: "Lowkey", precise: "" },
-      { id: 14, slang: "Brainrot", precise: "" },
-      { id: 15, slang: "Ragebait", precise: "" },
-      { id: 16, slang: "Ghosted", precise: "" },
-      { id: 17, slang: "Fr", precise: "" },
-      { id: 18, slang: "IDK", precise: "" },
-      { id: 19, slang: "IKR", precise: "" },
-      { id: 20, slang: "TBH", precise: "" },
-      { id: 21, slang: "Unhinged", precise: "" },
-      { id: 22, slang: "Crashout", precise: "" },
-      { id: 23, slang: "Nonchalant", precise: "" }
+      {
+        id: 1,
+        slang: "Delulu",
+        precise: "Unrealistic or overly hopeful, especially when you convince yourself something will happen just because you want it to.",
+        alternatives: ["Unrealistic", "overly optimistic"]
+      },
+      { id: 2, slang: "Sus", precise: "", alternatives: [] },
+      { id: 3, slang: "Mid", precise: "", alternatives: [] },
+      { id: 4, slang: "Bet", precise: "", alternatives: [] },
+      { id: 5, slang: "Salty", precise: "", alternatives: [] },
+      { id: 6, slang: "Cap", precise: "", alternatives: [] },
+      { id: 7, slang: "Ick", precise: "", alternatives: [] },
+      { id: 8, slang: "Tweaking", precise: "", alternatives: [] },
+      { id: 9, slang: "Cooked", precise: "", alternatives: [] },
+      { id: 10, slang: "Lock in", precise: "", alternatives: [] },
+      { id: 11, slang: "Chopped", precise: "", alternatives: [] },
+      { id: 12, slang: "Maxxing", precise: "", alternatives: [] },
+      { id: 13, slang: "Lowkey", precise: "", alternatives: [] },
+      { id: 14, slang: "Brainrot", precise: "", alternatives: [] },
+      { id: 15, slang: "Ragebait", precise: "", alternatives: [] },
+      { id: 16, slang: "Ghosted", precise: "", alternatives: [] },
+      { id: 17, slang: "Fr", precise: "", alternatives: [] },
+      { id: 18, slang: "IDK", precise: "", alternatives: [] },
+      { id: 19, slang: "IKR", precise: "", alternatives: [] },
+      { id: 20, slang: "TBH", precise: "", alternatives: [] },
+      { id: 21, slang: "Unhinged", precise: "", alternatives: [] },
+      { id: 22, slang: "Crashout", precise: "", alternatives: [] },
+      { id: 23, slang: "Nonchalant", precise: "", alternatives: [] }
     ];
 
     const slangContainer = document.getElementById('slang-container');
+    const preciseContainer = document.getElementById('precise-container');
     const preciseOutput = document.getElementById('precise-output');
     const swapBtn = document.getElementById('swap-btn');
     let activeId = null;
     let typingTimer = null;
 
-    /* 타자 효과(Typewriter) 함수 */
-    function typeText(text, speed = 22) {
+    function clearAlternatives() {
+      const existingAlt = preciseContainer.querySelector('.alternatives-row');
+      if (existingAlt) existingAlt.remove();
+    }
+
+    function renderAlternatives(alternatives) {
+      clearAlternatives();
+      if (!alternatives || alternatives.length === 0) return;
+
+      const row = document.createElement('div');
+      row.className = 'alternatives-row';
+
+      const label = document.createElement('span');
+      label.className = 'alternatives-label';
+      label.textContent = 'You can use:';
+      row.appendChild(label);
+
+      alternatives.forEach((word, idx) => {
+        const badge = document.createElement('span');
+        badge.className = 'alt-bubble';
+        badge.textContent = word;
+        badge.style.animationDelay = `${(idx + 1) * 90}ms`;
+        row.appendChild(badge);
+      });
+
+      preciseContainer.appendChild(row);
+    }
+
+    /* 타자 효과(Typewriter) 함수 + 완료 후 대체어 버블 출력 */
+    function typeText(text, speed = 22, alternatives = []) {
       clearTimeout(typingTimer);
+      clearAlternatives();
       preciseOutput.innerHTML = '';
 
       const textNode = document.createTextNode('');
@@ -434,9 +530,12 @@
           index++;
           typingTimer = setTimeout(step, speed);
         } else {
+          if (alternatives && alternatives.length > 0) {
+            renderAlternatives(alternatives);
+          }
           setTimeout(() => {
             if (cursor.parentNode) cursor.remove();
-          }, 450);
+          }, 400);
         }
       }
       step();
@@ -485,6 +584,7 @@
 
     function updateUI() {
       clearTimeout(typingTimer);
+      clearAlternatives();
 
       const bubbles = document.querySelectorAll('.slang-bubble');
       bubbles.forEach(b => {
@@ -494,7 +594,7 @@
       if (activeId !== null) {
         const selectedItem = dictionaryData.find(item => item.id === activeId);
         if (selectedItem && selectedItem.precise) {
-          typeText(selectedItem.precise, 20);
+          typeText(selectedItem.precise, 20, selectedItem.alternatives);
         } else {
           preciseOutput.textContent = DEFAULT_PLACEHOLDER;
         }
