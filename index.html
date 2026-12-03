@@ -7,6 +7,13 @@
   <!-- Adobe Fonts (Pragmatica) -->
   <link rel="stylesheet" href="https://use.typekit.net/vrt0xig.css">
   <style>
+    /* CSS 변수 애니메이션 등록 (배경색과 반전 텍스트 컬러 동기화용) */
+    @property --bg-color {
+      syntax: '<color>';
+      inherits: true;
+      initial-value: #ff001b;
+    }
+
     :root {
       --bg-color: #ff001b;
       --fg-color: #ffffff;
@@ -14,6 +21,28 @@
       --border-width: 1.5px;
       --bubble-height: 46px;
       --bubble-gap: 12px;
+    }
+
+    /* 6가지 지정 컬러 무한 순환 애니메이션 */
+    @keyframes bgColorCycle {
+      0%, 100% {
+        --bg-color: #ff001b;
+      }
+      16.66% {
+        --bg-color: #ff00c8;
+      }
+      33.33% {
+        --bg-color: #00f7ff;
+      }
+      50% {
+        --bg-color: #55ff00;
+      }
+      66.66% {
+        --bg-color: #a200ff;
+      }
+      83.33% {
+        --bg-color: #2424ff;
+      }
     }
 
     * {
@@ -33,6 +62,7 @@
       flex-direction: column;
       padding: 24px 48px;
       -webkit-font-smoothing: antialiased;
+      animation: bgColorCycle 24s ease-in-out infinite;
     }
 
     /* 일반 슬랭 버블용 통통 바운스 애니메이션 */
@@ -118,7 +148,7 @@
       letter-spacing: -0.02em;
       user-select: none;
       cursor: pointer;
-      background-color: var(--bg-color);
+      background-color: transparent;
       color: var(--fg-color);
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, color 0.15s ease;
     }
@@ -191,7 +221,7 @@
 
     .slang-bubble {
       height: var(--bubble-height);
-      background-color: var(--bg-color);
+      background-color: transparent;
       color: var(--fg-color);
       border: var(--border-width) solid var(--fg-color);
       border-radius: var(--border-radius);
