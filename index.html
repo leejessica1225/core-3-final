@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Internet Slang Translator</title>
+  <!-- Adobe Fonts (Pragmatica) -->
+  <link rel="stylesheet" href="https://use.typekit.net/vrt0xig.css">
+  <style>
+    :root {
+      --primary-red: #ff001b;
+      --bg-color: #ffffff;
+      --border-radius: 10px;
+      --border-width: 1.5px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--primary-red);
+      font-family: "pragmatica", sans-serif;
+      font-weight: 400; /* Pragmatica Book */
+      font-style: normal;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 36px 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 좌측 상단 로고 (세번째 이미지 참고) */
+    .logo-header {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 48px;
+    }
+
+    .logo-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .logo-box {
+      border: var(--border-width) solid var(--primary-red);
+      border-radius: 8px;
+      padding: 4px 12px;
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      user-select: none;
+    }
+
+    /* 메인 번역기 컨테이너 (첫번째 & 두번째 이미지 구조 결합) */
+    .translator-wrapper {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 상단 언어 선택 바 (Slang <-> Precise Language) */
+    .lang-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .lang-box {
+      border: var(--border-width) solid var(--primary-red);
+      border-radius: var(--border-radius);
+      padding: 12px 20px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+
+    .swap-btn {
+      background: none;
+      border: none;
+      color: var(--primary-red);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      transition: transform 0.2s ease;
+    }
+
+    .swap-btn:hover {
+      transform: scale(1.1);
+    }
+
+    /* 메인 컨텐츠 영역 (좌측 Slang Bubbles / 우측 Precise Language Box) */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px; /* 중앙 화살표 여백과 맞춘 간격 */
+      align-items: stretch;
+      margin-bottom: 32px;
+    }
+
+    /* 왼쪽: Slang Bubbles 리스트 */
+    .slang-list {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .slang-bubble {
+      background-color: var(--bg-color);
+      color: var(--primary-red);
+      border: var(--border-width) solid var(--primary-red);
+      border-radius: var(--border-radius);
+      padding: 10px 22px;
+      font-family: "pragmatica", sans-serif;
+      font-size: 22px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+
+    .slang-bubble:hover,
+    .slang-bubble.active {
+      background-color: var(--primary-red);
+      color: var(--bg-color);
+    }
+
+    /* 오른쪽: Precise Language 출력 카드 */
+    .precise-box {
+      border: var(--border-width) solid var(--primary-red);
+      border-radius: 16px;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-height: 440px;
+    }
+
+    .precise-item {
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1.35;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    /* 특정 버블 선택 시 나머지 항목 흐리게 처리 (인터랙션 효과) */
+    .precise-box.has-selection .precise-item {
+      opacity: 0.25;
+    }
+
+    .precise-box.has-selection .precise-item.highlighted {
+      opacity: 1;
+      font-weight: 700; /* Pragmatica Bold */
+    }
+
+    /* 하단 푸터 라인 (첫번째 & 두번째 이미지 하단 참조) */
+    .translator-footer {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: auto;
+      padding-top: 12px;
+    }
+
+    .footer-line {
+      flex: 1;
+      height: var(--border-width);
+      background-color: var(--primary-red);
+    }
+
+    .footer-text {
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+
+    /* 반응형 모바일 대응 */
+    @media (max-width: 768px) {
+      body {
+        padding: 24px 20px;
+      }
+      .lang-bar {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .swap-btn {
+        transform: rotate(90deg);
+      }
+      .content-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+      .slang-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .precise-box {
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 좌측 상단 로고 -->
+  <header class="logo-header">
+    <div class="logo-row">
+      <div class="logo-box">Internet</div>
+    </div>
+    <div class="logo-row">
+      <div class="logo-box">Slang</div>
+      <div class="logo-box">Translator</div>
+    </div>
+  </header>
+
+  <!-- 메인 번역기 영역 -->
+  <main class="translator-wrapper">
+    
+    <!-- 상단 언어 헤더 바 -->
+    <div class="lang-bar">
+      <div class="lang-box" id="left-lang">Slang</div>
+      <button class="swap-btn" id="swap-btn" aria-label="Swap languages" title="Reset selection">
+        <!-- 두번째 이미지 스타일의 얇은 양방향 화살표 SVG -->
+        <svg width="36" height="24" viewBox="0 0 36 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2 7H34M34 7L28 1.5M34 7L28 12.5" stroke="#ff001b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M34 17H2M2 17L8 11.5M2 17L8 22.5" stroke="#ff001b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="lang-box" id="right-lang">Precise Language</div>
+    </div>
+
+    <!-- 본문 그리드 -->
+    <div class="content-grid">
+      <!-- 왼쪽: Slang 버블 버튼들이 렌더링될 영역 -->
+      <div class="slang-list" id="slang-container"></div>
+
+      <!-- 오른쪽: Precise Language 텍스트가 렌더링될 영역 -->
+      <div class="precise-box" id="precise-container"></div>
+    </div>
+
+    <!-- 하단 구분선 및 텍스트 -->
+    <footer class="translator-footer">
+      <div class="footer-line"></div>
+      <span class="footer-text">slang translate</span>
+    </footer>
+
+  </main>
+
+  <script>
+    /**
+     * 추후 실제 데이터로 교체할 때 아래 배열의 slang과 precise 값만 수정하면 됩니다.
+     * 현재는 두번째 레퍼런스 이미지의 플레이스홀더 구성을 그대로 반영했습니다.
+     */
+    const dictionaryData = [
+      { id: 1, slang: "Delulu", precise: "Unrealistic, Imaginative" },
+      { id: 2, slang: "Slang", precise: "Bitter, Irritated" },
+      { id: 3, slang: "Slang", precise: "Bothered, Agitated" },
+      { id: 4, slang: "Slang", precise: "Exhausted, Defeated" },
+      { id: 5, slang: "Slang", precise: "Anxious, Paranoid" },
+      { id: 6, slang: "Slang", precise: "Desperate, Infatuated" },
+      { id: 7, slang: "Slang", precise: "Unhinged, Impulsive" },
+      { id: 8, slang: "Slang", precise: "Sensitive, Irritable" }
+    ];
+
+    const slangContainer = document.getElementById('slang-container');
+    const preciseContainer = document.getElementById('precise-container');
+    const swapBtn = document.getElementById('swap-btn');
+    let activeId = null;
+
+    function renderContent() {
+      slangContainer.innerHTML = '';
+      preciseContainer.innerHTML = '';
+
+      dictionaryData.forEach((item) => {
+        // 1. 왼쪽 Slang 버블 생성
+        const bubble = document.createElement('button');
+        bubble.className = 'slang-bubble';
+        bubble.textContent = item.slang;
+        bubble.dataset.id = item.id;
+
+        bubble.addEventListener('click', () => toggleSelection(item.id));
+        slangContainer.appendChild(bubble);
+
+        // 2. 오른쪽 Precise Language 텍스트 생성
+        const preciseItem = document.createElement('div');
+        preciseItem.className = 'precise-item';
+        preciseItem.textContent = item.precise;
+        preciseItem.dataset.id = item.id;
+
+        preciseItem.addEventListener('click', () => toggleSelection(item.id));
+        preciseContainer.appendChild(preciseItem);
+      });
+    }
+
+    // 클릭 시 해당 슬랭과 뜻을 매칭하여 하이라이트하는 기능 (다시 클릭하면 전체 보기)
+    function toggleSelection(id) {
+      if (activeId === id) {
+        activeId = null;
+      } else {
+        activeId = id;
+      }
+      updateUI();
+    }
+
+    function updateUI() {
+      const bubbles = document.querySelectorAll('.slang-bubble');
+      const preciseItems = document.querySelectorAll('.precise-item');
+
+      bubbles.forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.id) === activeId);
+      });
+
+      if (activeId !== null) {
+        preciseContainer.classList.add('has-selection');
+        preciseItems.forEach(p => {
+          p.classList.toggle('highlighted', Number(p.dataset.id) === activeId);
+        });
+      } else {
+        preciseContainer.classList.remove('has-selection');
+        preciseItems.forEach(p => p.classList.remove('highlighted'));
+      }
+    }
+
+    // 중앙 화살표 버튼 클릭 시 선택 초기화
+    swapBtn.addEventListener('click', () => {
+      activeId = null;
+      updateUI();
+    });
+
+    // 초기 렌더링
+    renderContent();
+  </script>
+</body>
+</html>
