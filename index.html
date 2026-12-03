@@ -32,29 +32,29 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding: 36px 48px;
+      padding: 24px 48px 36px; /* 상단 여백을 줄여 전체 화면을 위로 올림 */
       -webkit-font-smoothing: antialiased;
     }
 
-    /* 좌측 상단 로고 */
+    /* 좌측 상단 로고 (살짝 축소 & 아래 여백 축소) */
     .logo-header {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 40px;
+      gap: 6px;
+      margin-bottom: 24px;
     }
 
     .logo-row {
       display: flex;
-      gap: 8px;
+      gap: 6px;
     }
 
     .logo-box {
       border: var(--border-width) solid var(--primary-red);
-      border-radius: 10px;
-      padding: 6px 16px;
-      font-size: 30px;
+      border-radius: 9px;
+      padding: 5px 14px;
+      font-size: 26px;
       font-weight: 400;
       line-height: 1.1;
       letter-spacing: -0.02em;
@@ -75,7 +75,7 @@
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       column-gap: 16px;
-      row-gap: 24px;
+      row-gap: 22px;
       align-items: stretch;
       margin-bottom: 24px;
     }
@@ -195,11 +195,11 @@
     /* 반응형 모바일 대응 */
     @media (max-width: 768px) {
       body {
-        padding: 24px 20px;
+        padding: 20px 20px 28px;
       }
       .logo-box {
-        font-size: 24px;
-        padding: 5px 12px;
+        font-size: 22px;
+        padding: 4px 12px;
       }
       .translator-grid {
         grid-template-columns: 1fr;
