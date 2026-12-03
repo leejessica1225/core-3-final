@@ -12,7 +12,6 @@
       --bg-color: #ffffff;
       --border-radius: 10px;
       --border-width: 1.5px;
-      /* 좌우 각 행의 높이와 간격을 동일하게 맞추기 위한 변수 */
       --row-height: 46px;
       --row-gap: 14px;
     }
@@ -32,17 +31,16 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding: 24px 48px 36px;
+      padding: 24px 48px;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* 좌측 상단 로고 (크기 확대) */
+    /* 좌측 상단 로고 */
     .logo-header {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
       gap: 8px;
-      margin-bottom: 24px;
     }
 
     .logo-row {
@@ -65,7 +63,9 @@
     .translator-wrapper {
       width: 100%;
       max-width: 1120px;
-      margin: 0 auto;
+      margin: auto;
+      padding-top: 24px;
+      padding-bottom: 24px;
       display: flex;
       flex-direction: column;
     }
@@ -140,36 +140,21 @@
       color: var(--bg-color);
     }
 
-    /* 오른쪽: Precise Language 출력 카드 (왼쪽 8개 버블 높이와 1:1 일치) */
+    /* 오른쪽: Precise Language 출력 카드 (왼쪽 8개 버블 전체 높이 유지, 기본 줄간격 적용) */
     .precise-box {
       grid-column: 3;
       width: 100%;
       border: var(--border-width) solid var(--primary-red);
       border-radius: 16px;
-      padding: 0 28px;
+      padding: 20px 28px;
       display: flex;
       flex-direction: column;
-      gap: var(--row-gap);
     }
 
-    .precise-item {
-      height: var(--row-height);
-      display: flex;
-      align-items: center;
+    .precise-text {
       font-size: 22px;
       font-weight: 400;
-      cursor: pointer;
-      transition: opacity 0.15s ease;
-    }
-
-    /* 특정 버블 선택 시 나머지 항목 흐리게 처리 */
-    .precise-box.has-selection .precise-item {
-      opacity: 0.25;
-    }
-
-    .precise-box.has-selection .precise-item.highlighted {
-      opacity: 1;
-      font-weight: 700; /* Pragmatica Bold */
+      line-height: 1.4; /* 기본 줄간격 */
     }
 
     /* 하단 푸터 라인 */
@@ -195,11 +180,15 @@
     /* 반응형 모바일 대응 */
     @media (max-width: 768px) {
       body {
-        padding: 20px 20px 28px;
+        padding: 20px;
       }
       .logo-box {
         font-size: 24px;
         padding: 5px 12px;
+      }
+      .translator-wrapper {
+        margin: 24px auto;
+        padding: 0;
       }
       .translator-grid {
         grid-template-columns: 1fr;
@@ -222,11 +211,8 @@
         margin-bottom: 12px;
       }
       .precise-box {
-        padding: 16px 20px;
-        gap: 12px;
-      }
-      .precise-item {
-        height: auto;
+        min-height: 180px;
+        padding: 18px 20px;
       }
     }
   </style>
@@ -269,7 +255,9 @@
       <div class="slang-list" id="slang-container"></div>
 
       <!-- 2행 3열: Precise Language 출력 박스 -->
-      <div class="precise-box" id="precise-container"></div>
+      <div class="precise-box" id="precise-container">
+        <p class="precise-text" id="precise-output">Click a bubble to see its translation and alternatives.</p>
+      </div>
     </div>
 
     <!-- 하단 구분선 및 텍스트 -->
@@ -281,28 +269,31 @@
   </main>
 
   <script>
+    const DEFAULT_PLACEHOLDER = "Click a bubble to see its translation and alternatives.";
+
+    /**
+     * 추후 각 버블에 맞는 번역과 대안 표현을 precise 속성에 채워 넣으시면 됩니다.
+     */
     const dictionaryData = [
-      { id: 1, slang: "Delulu", precise: "Unrealistic, Imaginative" },
-      { id: 2, slang: "Slang", precise: "Bitter, Irritated" },
-      { id: 3, slang: "Slang", precise: "Bothered, Agitated" },
-      { id: 4, slang: "Slang", precise: "Exhausted, Defeated" },
-      { id: 5, slang: "Slang", precise: "Anxious, Paranoid" },
-      { id: 6, slang: "Slang", precise: "Desperate, Infatuated" },
-      { id: 7, slang: "Slang", precise: "Unhinged, Impulsive" },
-      { id: 8, slang: "Slang", precise: "Sensitive, Irritable" }
+      { id: 1, slang: "Delulu", precise: "" },
+      { id: 2, slang: "Slang", precise: "" },
+      { id: 3, slang: "Slang", precise: "" },
+      { id: 4, slang: "Slang", precise: "" },
+      { id: 5, slang: "Slang", precise: "" },
+      { id: 6, slang: "Slang", precise: "" },
+      { id: 7, slang: "Slang", precise: "" },
+      { id: 8, slang: "Slang", precise: "" }
     ];
 
     const slangContainer = document.getElementById('slang-container');
-    const preciseContainer = document.getElementById('precise-container');
+    const preciseOutput = document.getElementById('precise-output');
     const swapBtn = document.getElementById('swap-btn');
     let activeId = null;
 
-    function renderContent() {
+    function renderBubbles() {
       slangContainer.innerHTML = '';
-      preciseContainer.innerHTML = '';
 
       dictionaryData.forEach((item) => {
-        // 1. 왼쪽 Slang 버블 생성
         const bubble = document.createElement('button');
         bubble.className = 'slang-bubble';
         bubble.textContent = item.slang;
@@ -310,19 +301,9 @@
 
         bubble.addEventListener('click', () => toggleSelection(item.id));
         slangContainer.appendChild(bubble);
-
-        // 2. 오른쪽 Precise Language 텍스트 생성
-        const preciseItem = document.createElement('div');
-        preciseItem.className = 'precise-item';
-        preciseItem.textContent = item.precise;
-        preciseItem.dataset.id = item.id;
-
-        preciseItem.addEventListener('click', () => toggleSelection(item.id));
-        preciseContainer.appendChild(preciseItem);
       });
     }
 
-    // 클릭 시 해당 슬랭과 뜻을 매칭하여 하이라이트하는 기능
     function toggleSelection(id) {
       if (activeId === id) {
         activeId = null;
@@ -334,20 +315,18 @@
 
     function updateUI() {
       const bubbles = document.querySelectorAll('.slang-bubble');
-      const preciseItems = document.querySelectorAll('.precise-item');
-
       bubbles.forEach(b => {
         b.classList.toggle('active', Number(b.dataset.id) === activeId);
       });
 
       if (activeId !== null) {
-        preciseContainer.classList.add('has-selection');
-        preciseItems.forEach(p => {
-          p.classList.toggle('highlighted', Number(p.dataset.id) === activeId);
-        });
+        const selectedItem = dictionaryData.find(item => item.id === activeId);
+        // 추후 precise 데이터가 채워지면 해당 내용을 보여주고, 비어 있으면 기본 안내 문구 유지
+        preciseOutput.textContent = (selectedItem && selectedItem.precise) 
+          ? selectedItem.precise 
+          : DEFAULT_PLACEHOLDER;
       } else {
-        preciseContainer.classList.remove('has-selection');
-        preciseItems.forEach(p => p.classList.remove('highlighted'));
+        preciseOutput.textContent = DEFAULT_PLACEHOLDER;
       }
     }
 
@@ -358,7 +337,7 @@
     });
 
     // 초기 렌더링
-    renderContent();
+    renderBubbles();
   </script>
 </body>
 </html>
