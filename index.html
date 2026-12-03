@@ -8,8 +8,8 @@
   <link rel="stylesheet" href="https://use.typekit.net/vrt0xig.css">
   <style>
     :root {
-      --bg-color: #ff001b;
-      --fg-color: #ffffff;
+      --bg-color: #ffffff;
+      --fg-color: #ff001b;
       --border-radius: 10px;
       --border-width: 1.5px;
       --bubble-height: 46px;
@@ -83,7 +83,7 @@
       animation: logoPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* 하얀색 원형 파편(파티클) 스타일 */
+    /* 테마 컬러 원형 파편(파티클) 스타일 */
     .pop-particle {
       position: fixed;
       border-radius: 50%;
@@ -318,9 +318,9 @@
       <button class="swap-btn" id="swap-btn" aria-label="Swap languages" title="Reset selection">
         <svg width="64" height="32" viewBox="0 0 64 32" fill="none" xmlns="http://www.w3.org/2000/svg">
           <!-- 위쪽 오른쪽 화살표 (->) -->
-          <path d="M0 7.4H52V3.2L64 8.5L52 13.8V9.6H0V7.4Z" fill="#ffffff"/>
+          <path d="M0 7.4H52V3.2L64 8.5L52 13.8V9.6H0V7.4Z" fill="currentColor"/>
           <!-- 아래쪽 왼쪽 화살표 (<-) -->
-          <path d="M64 22.4H12V18.2L0 23.5L12 28.8V24.6H64V22.4Z" fill="#ffffff"/>
+          <path d="M64 22.4H12V18.2L0 23.5L12 28.8V24.6H64V22.4Z" fill="currentColor"/>
         </svg>
       </button>
 
@@ -345,7 +345,7 @@
   </main>
 
   <script>
-    /* 지정된 6가지 색상을 그라데이션 없이 딱딱 끊어서 순환 */
+    /* 배경은 하얀색으로 유지하고, 전경 컬러(텍스트/테두리/화살표/파편)만 6가지 색으로 딱딱 전환 */
     const THEME_COLORS = [
       "#ff001b",
       "#ff00c8",
@@ -358,7 +358,7 @@
 
     setInterval(() => {
       colorIndex = (colorIndex + 1) % THEME_COLORS.length;
-      document.documentElement.style.setProperty('--bg-color', THEME_COLORS[colorIndex]);
+      document.documentElement.style.setProperty('--fg-color', THEME_COLORS[colorIndex]);
     }, 2500);
 
     const DEFAULT_PLACEHOLDER = "Click a bubble to see its translation and alternatives.";
@@ -455,7 +455,7 @@
       updateUI();
     });
 
-    /* 하얀색 원형 파편(14개, 7~11px 크기 변화) 생성 로직 */
+    /* 테마 컬러 원형 파편(14개, 7~11px 크기 변화) 생성 로직 */
     function spawnParticles(rect) {
       const centerX = rect.left + rect.width / 2;
       const centerY = rect.top + rect.height / 2;
