@@ -135,6 +135,13 @@
       }
     }
 
+    .top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
     .logo-header {
       display: flex;
       flex-direction: column;
@@ -167,6 +174,32 @@
       transform: scale(1.04);
       background-color: var(--fg-color);
       color: var(--bg-color);
+    }
+
+    .top-nav {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      padding-top: 2px;
+    }
+
+    .top-nav-item {
+      background: none;
+      border: none;
+      color: var(--fg-color);
+      font-family: "pragmatica", sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .top-nav-item:hover {
+      opacity: 0.65;
     }
 
     .translator-wrapper {
@@ -333,6 +366,9 @@
         font-size: 24px;
         padding: 5px 12px;
       }
+      .top-nav-item {
+        font-size: 16px;
+      }
       .translator-wrapper {
         margin: 24px auto;
         padding: 0;
@@ -364,15 +400,22 @@
 </head>
 <body>
 
-  <header class="logo-header">
-    <div class="logo-row">
-      <div class="logo-box">Internet</div>
-    </div>
-    <div class="logo-row">
-      <div class="logo-box">Slang</div>
-      <div class="logo-box">Translator</div>
-    </div>
-  </header>
+  <div class="top-bar">
+    <header class="logo-header">
+      <div class="logo-row">
+        <div class="logo-box">Internet</div>
+      </div>
+      <div class="logo-row">
+        <div class="logo-box">Slang</div>
+        <div class="logo-box">Translator</div>
+      </div>
+    </header>
+
+    <nav class="top-nav">
+      <a href="#about" class="top-nav-item" id="about-link">About</a>
+      <a href="#submit" class="top-nav-item" id="submit-link">Submit a translation</a>
+    </nav>
+  </div>
 
   <main class="translator-wrapper">
     <div class="translator-grid">
