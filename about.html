@@ -155,17 +155,6 @@
       animation: contentFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    .about-header-pill {
-      border: var(--border-width) solid var(--fg-color);
-      border-radius: var(--border-radius);
-      padding: 12px 24px;
-      font-size: 22px;
-      font-weight: 400;
-      letter-spacing: -0.01em;
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
     .about-card {
       border: var(--border-width) solid var(--fg-color);
       border-radius: 16px;
@@ -177,51 +166,10 @@
     }
 
     .about-paragraph {
-      font-size: 20.5px;
+      font-size: 21px;
       font-weight: 400;
       line-height: 1.55;
       letter-spacing: -0.01em;
-    }
-
-    .about-closing {
-      margin-top: 8px;
-      padding-top: 22px;
-      border-top: var(--border-width) solid var(--fg-color);
-      font-size: 22px;
-      font-weight: 400;
-      line-height: 1.45;
-      letter-spacing: -0.015em;
-    }
-
-    .about-actions {
-      display: flex;
-      justify-content: flex-start;
-      margin-bottom: 24px;
-    }
-
-    .back-btn {
-      height: 46px;
-      background-color: transparent;
-      color: var(--fg-color);
-      border: var(--border-width) solid var(--fg-color);
-      border-radius: var(--border-radius);
-      padding: 0 20px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-family: "pragmatica", sans-serif;
-      font-size: 19px;
-      font-weight: 400;
-      text-decoration: none;
-      cursor: pointer;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, color 0.2s ease;
-    }
-
-    .back-btn:hover {
-      transform: scale(1.04);
-      background-color: var(--fg-color);
-      color: var(--bg-color);
     }
 
     .translator-footer {
@@ -258,10 +206,6 @@
         margin: 24px auto;
         padding: 0;
       }
-      .about-header-pill {
-        font-size: 20px;
-        padding: 10px 18px;
-      }
       .about-card {
         padding: 24px 22px;
         gap: 18px;
@@ -269,10 +213,6 @@
       .about-paragraph {
         font-size: 18px;
         line-height: 1.5;
-      }
-      .about-closing {
-        font-size: 19px;
-        padding-top: 18px;
       }
     }
   </style>
@@ -297,8 +237,6 @@
   </div>
 
   <main class="about-wrapper">
-    <div class="about-header-pill">About the Project</div>
-
     <article class="about-card">
       <p class="about-paragraph">
         We live in a time when we are constantly communicating, yet it feels like we are becoming less capable of expressing ourselves. We text all day, scroll through endless content, and communicate through memes, abbreviations, and short-form videos. However, when it comes to expressing complex thoughts, describing our emotions, or finding the right words, many of us struggle.
@@ -312,14 +250,10 @@
         This project focuses on internet slang and how it shapes the way we express ourselves. It explores the meanings behind commonly used slang terms and how they can sometimes replace more precise language. Internet Slang Translator helps people understand what they are actually trying to say by translating familiar internet expressions into more specific words and phrases. The goal is not to eliminate slang, but to encourage people to explore a wider vocabulary and find more accurate ways to express their thoughts and feelings.
       </p>
 
-      <p class="about-closing">
+      <p class="about-paragraph">
         We have more ways to communicate than ever, but that doesn't necessarily mean we are getting better at communicating.
       </p>
     </article>
-
-    <div class="about-actions">
-      <a href="index.html" class="back-btn">← Back to Translator</a>
-    </div>
 
     <footer class="translator-footer">
       <div class="footer-line"></div>
