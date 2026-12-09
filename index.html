@@ -90,6 +90,44 @@
       transition: transform 0.48s cubic-bezier(0.14, 0.9, 0.28, 1), opacity 0.48s ease-out;
     }
 
+    @keyframes lineIconFall {
+      0% {
+        transform: translate3d(0, -64px, 0) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(var(--drift, 0px), calc(100vh + 80px), 0) rotate(var(--spin, 360deg));
+        opacity: 0;
+      }
+    }
+
+    .falling-line-icon {
+      position: fixed;
+      top: 0;
+      color: var(--fg-color);
+      pointer-events: none;
+      user-select: none;
+      z-index: 1000;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform, opacity;
+      transition: color 0.2s ease;
+      animation: lineIconFall var(--duration, 2.8s) cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--delay, 0s) forwards;
+    }
+
+    .falling-line-icon svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
     @keyframes blinkCursor {
       0%, 49% {
         opacity: 1;
@@ -609,6 +647,67 @@
     let activeId = null;
     let typingTimer = null;
 
+    const DELULU_LINE_SVGS = [
+      // 4-point sparkle
+      `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 3C16.8 11.2 20.8 15.2 29 16C20.8 16.8 16.8 20.8 16 29C15.2 20.8 11.2 16.8 3 16C11.2 15.2 15.2 11.2 16 3Z"/>
+      </svg>`,
+      // Fluffy cloud
+      `<svg viewBox="0 0 36 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9.5 22H26.5C30.1 22 33 19.2 33 15.8C33 12.6 30.5 10 27.3 9.7C26.2 5.4 22.3 2.3 17.6 2.3C12.3 2.3 8 6.3 7.6 11.5C4.5 12.1 2.2 14.8 2.2 18C2.2 20.2 5.2 22 9.5 22Z"/>
+      </svg>`,
+      // Thought bubble
+      `<svg viewBox="0 0 36 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 21H25C28.9 21 32 18.1 32 14.5C32 11.2 29.4 8.5 26 8.1C24.9 4.6 21.6 2 17.6 2C12.9 2 9.1 5.6 8.8 10.2C5.8 10.8 3.6 13.3 3.6 16.3C3.6 18.9 6.8 21 11 21Z"/>
+        <circle cx="9.5" cy="25" r="2"/>
+        <circle cx="5.5" cy="28.5" r="1.2"/>
+      </svg>`,
+      // Minimal line heart
+      `<svg viewBox="0 0 32 30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 26.5C16 26.5 4 18.6 4 10.4C4 6.6 7 3.8 10.6 3.8C13 3.8 15 5 16 6.8C17 5 19 3.8 21.4 3.8C25 3.8 28 6.6 28 10.4C28 18.6 16 26.5 16 26.5Z"/>
+      </svg>`,
+      // Crescent moon
+      `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M25.5 20.8C23.6 21.7 21.5 22.2 19.2 22.2C11.9 22.2 6 16.3 6 9C6 6.7 6.6 4.5 7.6 2.6C4.1 4.7 1.8 8.5 1.8 12.9C1.8 19.7 7.3 25.2 14.1 25.2C19.1 25.2 23.4 22.3 25.5 18"/>
+      </svg>`,
+      // Double twinkle stars
+      `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4C12.5 9.2 15.2 11.9 20.4 12.4C15.2 12.9 12.5 15.6 12 20.8C11.5 15.6 8.8 12.9 3.6 12.4C8.8 11.9 11.5 9.2 12 4Z"/>
+        <path d="M24 18C24.3 20.8 25.7 22.2 28.5 22.5C25.7 22.8 24.3 24.2 24 27C23.7 24.2 22.3 22.8 19.5 22.5C22.3 22.2 23.7 20.8 24 18Z"/>
+      </svg>`
+    ];
+
+    function triggerDeluluLineRain() {
+      const count = 26;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'falling-line-icon';
+        el.innerHTML = DELULU_LINE_SVGS[Math.floor(Math.random() * DELULU_LINE_SVGS.length)];
+
+        const size = 24 + Math.random() * 18;
+        const left = Math.random() * 96;
+        const duration = 2.3 + Math.random() * 1.4;
+        const delay = Math.random() * 0.6;
+        const drift = (Math.random() * 90 - 45).toFixed(0);
+        const spin = (Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 200);
+
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+        el.style.left = `${left}vw`;
+        el.style.setProperty('--duration', `${duration}s`);
+        el.style.setProperty('--delay', `${delay}s`);
+        el.style.setProperty('--drift', `${drift}px`);
+        el.style.setProperty('--spin', `${spin.toFixed(0)}deg`);
+
+        document.body.appendChild(el);
+
+        setTimeout(() => {
+          el.remove();
+        }, (duration + delay) * 1000 + 100);
+      }
+    }
+
     function clearAlternatives() {
       const existingAlt = preciseContainer.querySelector('.alternatives-row');
       if (existingAlt) existingAlt.remove();
@@ -703,6 +802,9 @@
         activeId = null;
       } else {
         activeId = id;
+        if (id === 1) {
+          triggerDeluluLineRain();
+        }
       }
       updateUI();
     }
