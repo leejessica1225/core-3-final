@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Internet Slang Translator</title>
+  <title>Submit a Translation — Internet Slang Translator</title>
   <link rel="stylesheet" href="https://use.typekit.net/vrt0xig.css">
   <style>
     :root {
@@ -11,8 +11,6 @@
       --fg-color: #ff001b;
       --border-radius: 10px;
       --border-width: 1.5px;
-      --bubble-height: 46px;
-      --bubble-gap: 12px;
     }
 
     * {
@@ -32,28 +30,6 @@
       flex-direction: column;
       padding: 24px 48px;
       -webkit-font-smoothing: antialiased;
-    }
-
-    @keyframes bubbleBounce {
-      0% {
-        transform: scale(1);
-      }
-      35% {
-        transform: scale(1.14);
-      }
-      65% {
-        transform: scale(0.94);
-      }
-      85% {
-        transform: scale(1.03);
-      }
-      100% {
-        transform: scale(1);
-      }
-    }
-
-    .bouncing {
-      animation: bubbleBounce 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes logoPop {
@@ -80,6 +56,28 @@
       animation: logoPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
+    @keyframes bubbleBounce {
+      0% {
+        transform: scale(1);
+      }
+      35% {
+        transform: scale(1.1);
+      }
+      65% {
+        transform: scale(0.95);
+      }
+      85% {
+        transform: scale(1.02);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .bouncing {
+      animation: bubbleBounce 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
     .pop-particle {
       position: fixed;
       border-radius: 50%;
@@ -90,76 +88,14 @@
       transition: transform 0.48s cubic-bezier(0.14, 0.9, 0.28, 1), opacity 0.48s ease-out;
     }
 
-    @keyframes emojiFall {
-      0% {
-        transform: translate3d(0, -60px, 0) rotate(0deg);
-        opacity: 0;
-      }
-      12% {
-        opacity: 1;
-      }
-      85% {
-        opacity: 1;
-      }
-      100% {
-        transform: translate3d(var(--drift, 0px), calc(100vh + 80px), 0) rotate(var(--spin, 360deg));
-        opacity: 0;
-      }
-    }
-
-    .falling-emoji {
-      position: fixed;
-      top: 0;
-      pointer-events: none;
-      user-select: none;
-      z-index: 1000;
-      line-height: 1;
-      will-change: transform, opacity;
-      animation: emojiFall var(--duration, 2.8s) cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--delay, 0s) forwards;
-    }
-
-    @keyframes blinkCursor {
-      0%, 49% {
-        opacity: 1;
-      }
-      50%, 100% {
-        opacity: 0;
-      }
-    }
-
-    .typing-cursor {
-      display: inline-block;
-      width: 1.5px;
-      height: 1.05em;
-      background-color: var(--fg-color);
-      vertical-align: -0.15em;
-      margin-left: 2px;
-      animation: blinkCursor 0.7s infinite;
-    }
-
-    @keyframes altFadeIn {
+    @keyframes contentFadeIn {
       from {
         opacity: 0;
-        transform: translateY(6px);
+        transform: translateY(10px);
       }
       to {
         opacity: 1;
         transform: translateY(0);
-      }
-    }
-
-    @keyframes altBubblePop {
-      0% {
-        opacity: 0;
-        transform: scale(0.82);
-      }
-      70% {
-        opacity: 1;
-        transform: scale(1.05);
-      }
-      100% {
-        opacity: 1;
-        transform: scale(1);
       }
     }
 
@@ -223,167 +159,109 @@
       letter-spacing: -0.01em;
       text-decoration: none;
       cursor: pointer;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: opacity 0.2s ease;
     }
 
     .top-nav-item:hover {
       opacity: 0.65;
     }
 
-    .translator-wrapper {
+    .submit-wrapper {
       width: 100%;
-      max-width: 1120px;
+      max-width: 680px;
       margin: auto;
-      padding-top: 24px;
+      padding-top: 28px;
       padding-bottom: 24px;
       display: flex;
       flex-direction: column;
+      animation: contentFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    .translator-grid {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      column-gap: 16px;
-      row-gap: 22px;
-      align-items: stretch;
+    .submit-title {
+      font-size: 26px;
+      font-weight: 400;
+      letter-spacing: -0.015em;
       margin-bottom: 24px;
     }
 
-    .lang-box {
-      border: var(--border-width) solid var(--fg-color);
-      border-radius: var(--border-radius);
-      padding: 12px 20px;
-      text-align: center;
-      font-size: 22px;
+    .submit-form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-label {
+      font-size: 19px;
       font-weight: 400;
       letter-spacing: -0.01em;
+    }
+
+    .form-input,
+    .form-textarea {
       width: 100%;
-    }
-
-    .swap-btn {
-      background: none;
-      border: none;
-      color: var(--fg-color);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 4px;
-      align-self: center;
-      transition: transform 0.2s ease;
-    }
-
-    .swap-btn:hover {
-      transform: scale(1.06);
-    }
-
-    .slang-list {
-      grid-column: 1;
-      width: 100%;
-      display: flex;
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-content: flex-start;
-      gap: var(--bubble-gap);
-    }
-
-    .slang-bubble {
-      height: var(--bubble-height);
       background-color: transparent;
       color: var(--fg-color);
       border: var(--border-width) solid var(--fg-color);
       border-radius: var(--border-radius);
-      padding: 0 18px;
+      padding: 13px 18px;
+      font-family: "pragmatica", sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      outline: none;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .form-textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder {
+      color: var(--fg-color);
+      opacity: 0.38;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      box-shadow: 0 0 0 1px var(--fg-color);
+    }
+
+    .submit-footer-row {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+    }
+
+    .submit-btn {
+      height: 48px;
+      background-color: transparent;
+      color: var(--fg-color);
+      border: var(--border-width) solid var(--fg-color);
+      border-radius: var(--border-radius);
+      padding: 0 28px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-family: "pragmatica", sans-serif;
       font-size: 21px;
       font-weight: 400;
-      white-space: nowrap;
       cursor: pointer;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, color 0.2s ease;
     }
 
-    .slang-bubble:hover:not(.bouncing) {
+    .submit-btn:hover:not(.bouncing) {
       transform: scale(1.04);
       background-color: var(--fg-color);
       color: var(--bg-color);
-    }
-
-    .slang-bubble.active {
-      background-color: var(--fg-color);
-      color: var(--bg-color);
-    }
-
-    .precise-box {
-      grid-column: 3;
-      width: 100%;
-      border: var(--border-width) solid var(--fg-color);
-      border-radius: 16px;
-      padding: 20px 28px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .precise-text {
-      font-size: 22px;
-      font-weight: 400;
-      line-height: 1.4;
-    }
-
-    .alternatives-row {
-      margin-top: 22px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 7px;
-      animation: altFadeIn 0.28s ease forwards;
-    }
-
-    .alternatives-label {
-      font-size: 19.5px;
-      font-weight: 400;
-      line-height: 1.4;
-      margin-right: 1px;
-      white-space: nowrap;
-    }
-
-    .alt-bubble {
-      height: 38px;
-      border: var(--border-width) solid var(--fg-color);
-      border-radius: var(--border-radius);
-      padding: 0 11px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 17.5px;
-      font-weight: 400;
-      letter-spacing: -0.01em;
-      color: var(--fg-color);
-      background-color: transparent;
-      white-space: nowrap;
-      opacity: 0;
-      animation: altBubblePop 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .translator-footer {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding-top: 4px;
-    }
-
-    .footer-line {
-      flex: 1;
-      height: var(--border-width);
-      background-color: var(--fg-color);
-    }
-
-    .footer-text {
-      font-size: 18px;
-      font-weight: 400;
-      letter-spacing: -0.01em;
     }
 
     @media (max-width: 768px) {
@@ -397,31 +275,25 @@
       .top-nav-item {
         font-size: 16px;
       }
-      .translator-wrapper {
-        margin: 24px auto;
+      .submit-wrapper {
+        margin: 28px auto;
         padding: 0;
       }
-      .translator-grid {
-        grid-template-columns: 1fr;
-        row-gap: 16px;
+      .submit-title {
+        font-size: 22px;
+        margin-bottom: 18px;
       }
-      .swap-btn {
-        transform: rotate(90deg);
-        justify-self: center;
+      .form-label {
+        font-size: 17px;
       }
-      .swap-btn:hover {
-        transform: rotate(90deg) scale(1.06);
+      .form-input,
+      .form-textarea {
+        font-size: 18px;
+        padding: 11px 15px;
       }
-      .slang-list,
-      .precise-box {
-        grid-column: 1;
-      }
-      .slang-list {
-        margin-bottom: 12px;
-      }
-      .precise-box {
-        min-height: 180px;
-        padding: 18px 20px;
+      .submit-btn {
+        height: 44px;
+        font-size: 19px;
       }
     }
   </style>
@@ -440,35 +312,51 @@
     </header>
 
     <nav class="top-nav">
-      <a href="about.html" class="top-nav-item" id="about-link">About</a>
-      <a href="submit.html" class="top-nav-item" id="submit-link">Submit a translation</a>
+      <a href="index.html" class="top-nav-item">Translator</a>
+      <a href="about.html" class="top-nav-item">About</a>
     </nav>
   </div>
 
-  <main class="translator-wrapper">
-    <div class="translator-grid">
-      <div class="lang-box" id="left-lang">Slang</div>
+  <main class="submit-wrapper">
+    <h1 class="submit-title">Submit a translation</h1>
 
-      <button class="swap-btn" id="swap-btn" aria-label="Swap languages" title="Reset selection">
-        <svg width="64" height="32" viewBox="0 0 64 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0 7.4H52V3.2L64 8.5L52 13.8V9.6H0V7.4Z" fill="currentColor"/>
-          <path d="M64 22.4H12V18.2L0 23.5L12 28.8V24.6H64V22.4Z" fill="currentColor"/>
-        </svg>
-      </button>
-
-      <div class="lang-box" id="right-lang">Precise Language</div>
-
-      <div class="slang-list" id="slang-container"></div>
-
-      <div class="precise-box" id="precise-container">
-        <p class="precise-text" id="precise-output"></p>
+    <form class="submit-form" id="submit-form">
+      <div class="form-group">
+        <label class="form-label" for="slang-input">Slang</label>
+        <input
+          type="text"
+          id="slang-input"
+          class="form-input"
+          placeholder="e.g. Delulu"
+          required
+        >
       </div>
-    </div>
 
-    <footer class="translator-footer">
-      <div class="footer-line"></div>
-      <span class="footer-text">slang translate</span>
-    </footer>
+      <div class="form-group">
+        <label class="form-label" for="translation-input">Translation</label>
+        <textarea
+          id="translation-input"
+          class="form-textarea"
+          placeholder="Explain what this slang actually means..."
+          required
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="precise-input">Precise language</label>
+        <input
+          type="text"
+          id="precise-input"
+          class="form-input"
+          placeholder="e.g. unrealistic, overly optimistic"
+          required
+        >
+      </div>
+
+      <div class="submit-footer-row">
+        <button type="submit" class="submit-btn" id="submit-btn">Submit</button>
+      </div>
+    </form>
   </main>
 
   <script>
@@ -486,314 +374,6 @@
       colorIndex = (colorIndex + 1) % THEME_COLORS.length;
       document.documentElement.style.setProperty('--fg-color', THEME_COLORS[colorIndex]);
     }
-
-    const DEFAULT_PLACEHOLDER = "Click a bubble to see its translation and alternatives.";
-
-    const dictionaryData = [
-      {
-        id: 1,
-        slang: "Delulu",
-        precise: "Unrealistic or overly hopeful, especially when you convince yourself something will happen just because you want it to.",
-        alternatives: ["unrealistic", "overly optimistic"]
-      },
-      {
-        id: 2,
-        slang: "Sus",
-        precise: "Something or someone seems suspicious or just doesn't feel right.",
-        alternatives: ["sketchy", "questionable"]
-      },
-      {
-        id: 3,
-        slang: "Mid",
-        precise: "Something that's just average and not as impressive as people say it is.",
-        alternatives: ["mediocre", "underwhelming"]
-      },
-      {
-        id: 4,
-        slang: "Bet",
-        precise: "A casual way of saying okay, agreed, or that you're down for something.",
-        alternatives: ["sounds good", "absolutely"]
-      },
-      {
-        id: 5,
-        slang: "Salty",
-        precise: "Feeling annoyed or bitter because something didn't go your way.",
-        alternatives: ["bitter", "resentful"]
-      },
-      {
-        id: 6,
-        slang: "Cap",
-        precise: "A lie or something someone says that isn't true.",
-        alternatives: ["false", "misleading"]
-      },
-      {
-        id: 7,
-        slang: "Ick",
-        precise: "That sudden feeling of losing interest or attraction because of something someone did.",
-        alternatives: ["unattractive", "aversion"]
-      },
-      {
-        id: 8,
-        slang: "Tweaking",
-        precise: "Panicking, stressed, or freaking out about something.",
-        alternatives: ["panicking", "spiraling"]
-      },
-      {
-        id: 9,
-        slang: "Cooked",
-        precise: "Being completely exhausted, in serious trouble, or feeling like there's no way out.",
-        alternatives: ["drained", "overwhelmed"]
-      },
-      {
-        id: 10,
-        slang: "Lock in",
-        precise: "To stop getting distracted and finally focus on what you need to do.",
-        alternatives: ["commit", "dedicate yourself"]
-      },
-      {
-        id: 11,
-        slang: "Chopped",
-        precise: "Looking unattractive or just not looking good.",
-        alternatives: ["unattractive", "unappealing"]
-      },
-      {
-        id: 12,
-        slang: "Maxxing",
-        precise: "Going all out to improve or maximize a certain part of your life.",
-        alternatives: ["optimizing", "leveling up"]
-      },
-      {
-        id: 13,
-        slang: "Lowkey",
-        precise: "Feeling or thinking something but not wanting to make a big deal out of it.",
-        alternatives: ["somewhat", "subtly"]
-      },
-      {
-        id: 14,
-        slang: "Brainrot",
-        precise: "Being so obsessed with certain internet content that you can't stop thinking about it.",
-        alternatives: ["obsession", "fixation"]
-      },
-      {
-        id: 15,
-        slang: "Ragebait",
-        precise: "Content that's purposely made to annoy people and get them arguing online.",
-        alternatives: ["provocative", "inflammatory"]
-      },
-      {
-        id: 16,
-        slang: "Ghosted",
-        precise: "When someone suddenly stops replying to you or disappears without explaining why.",
-        alternatives: ["disregarded", "ignored"]
-      },
-      {
-        id: 17,
-        slang: "Fr",
-        precise: "Short for \"for real,\" used to show that you genuinely agree or mean what you're saying.",
-        alternatives: ["genuinely", "absolutely"]
-      },
-      {
-        id: 18,
-        slang: "IDK",
-        precise: "Short for \"I don't know,\" used when you're unsure or don't have an answer.",
-        alternatives: ["i'm unsure", "i have no clue"]
-      },
-      {
-        id: 19,
-        slang: "IKR",
-        precise: "Short for \"I know, right?\" used when you strongly agree with someone.",
-        alternatives: ["exactly", "i know what you mean"]
-      },
-      {
-        id: 20,
-        slang: "TBH",
-        precise: "Short for \"to be honest,\" used when you're about to share your real opinion.",
-        alternatives: ["honestly", "frankly"]
-      },
-      {
-        id: 21,
-        slang: "Unhinged",
-        precise: "Acting completely wild, unpredictable, or like you don't care about normal expectations.",
-        alternatives: ["outrageous", "impulsive"]
-      },
-      {
-        id: 22,
-        slang: "Crashout",
-        precise: "Losing control and reacting recklessly because you're angry, frustrated, or overwhelmed.",
-        alternatives: ["overwhelmed", "have an outburst"]
-      },
-      {
-        id: 23,
-        slang: "Nonchalant",
-        precise: "Acting calm and unbothered, even when something would normally make you emotional.",
-        alternatives: ["unbothered", "indifferent"]
-      }
-    ];
-
-    const slangContainer = document.getElementById('slang-container');
-    const preciseContainer = document.getElementById('precise-container');
-    const preciseOutput = document.getElementById('precise-output');
-    const swapBtn = document.getElementById('swap-btn');
-    let activeId = null;
-    let typingTimer = null;
-
-    function triggerDeluluEmojiRain() {
-      const deluluEmojis = ["✨", "🦄", "💭", "☁️", "🌈", "🧚"];
-      const count = 26;
-
-      for (let i = 0; i < count; i++) {
-        const el = document.createElement('span');
-        el.className = 'falling-emoji';
-        el.textContent = deluluEmojis[Math.floor(Math.random() * deluluEmojis.length)];
-
-        const size = 24 + Math.random() * 20;
-        const left = Math.random() * 96;
-        const duration = 2.2 + Math.random() * 1.4;
-        const delay = Math.random() * 0.6;
-        const drift = (Math.random() * 90 - 45).toFixed(0);
-        const spin = (Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 240);
-
-        el.style.fontSize = `${size}px`;
-        el.style.left = `${left}vw`;
-        el.style.setProperty('--duration', `${duration}s`);
-        el.style.setProperty('--delay', `${delay}s`);
-        el.style.setProperty('--drift', `${drift}px`);
-        el.style.setProperty('--spin', `${spin.toFixed(0)}deg`);
-
-        document.body.appendChild(el);
-
-        setTimeout(() => {
-          el.remove();
-        }, (duration + delay) * 1000 + 100);
-      }
-    }
-
-    function clearAlternatives() {
-      const existingAlt = preciseContainer.querySelector('.alternatives-row');
-      if (existingAlt) existingAlt.remove();
-    }
-
-    function renderAlternatives(alternatives) {
-      clearAlternatives();
-      if (!alternatives || alternatives.length === 0) return;
-
-      const row = document.createElement('div');
-      row.className = 'alternatives-row';
-
-      const label = document.createElement('span');
-      label.className = 'alternatives-label';
-      label.textContent = 'You can use:';
-      row.appendChild(label);
-
-      alternatives.forEach((word, idx) => {
-        const badge = document.createElement('span');
-        badge.className = 'alt-bubble';
-        badge.textContent = word;
-        badge.style.animationDelay = `${(idx + 1) * 90}ms`;
-        row.appendChild(badge);
-      });
-
-      preciseContainer.appendChild(row);
-    }
-
-    function typeText(text, speed = 22, alternatives = []) {
-      clearTimeout(typingTimer);
-      clearAlternatives();
-      preciseOutput.innerHTML = '';
-
-      const textNode = document.createTextNode('');
-      const cursor = document.createElement('span');
-      cursor.className = 'typing-cursor';
-
-      preciseOutput.appendChild(textNode);
-      preciseOutput.appendChild(cursor);
-
-      let index = 0;
-      function step() {
-        if (index < text.length) {
-          textNode.nodeValue += text.charAt(index);
-          index++;
-          typingTimer = setTimeout(step, speed);
-        } else {
-          if (alternatives && alternatives.length > 0) {
-            renderAlternatives(alternatives);
-          }
-          setTimeout(() => {
-            if (cursor.parentNode) cursor.remove();
-          }, 400);
-        }
-      }
-      step();
-    }
-
-    const bounceTimers = new WeakMap();
-    function triggerBounce(el) {
-      el.classList.remove('bouncing');
-      void el.offsetWidth;
-      el.classList.add('bouncing');
-
-      clearTimeout(bounceTimers.get(el));
-      const timer = setTimeout(() => {
-        el.classList.remove('bouncing');
-      }, 380);
-      bounceTimers.set(el, timer);
-    }
-
-    function renderBubbles() {
-      slangContainer.innerHTML = '';
-
-      dictionaryData.forEach((item) => {
-        const bubble = document.createElement('button');
-        bubble.className = 'slang-bubble';
-        bubble.textContent = item.slang;
-        bubble.dataset.id = item.id;
-
-        bubble.addEventListener('click', () => {
-          cycleThemeColor();
-          triggerBounce(bubble);
-          toggleSelection(item.id);
-        });
-        slangContainer.appendChild(bubble);
-      });
-    }
-
-    function toggleSelection(id) {
-      if (activeId === id) {
-        activeId = null;
-      } else {
-        activeId = id;
-        if (id === 1) {
-          triggerDeluluEmojiRain();
-        }
-      }
-      updateUI();
-    }
-
-    function updateUI() {
-      clearTimeout(typingTimer);
-      clearAlternatives();
-
-      const bubbles = document.querySelectorAll('.slang-bubble');
-      bubbles.forEach(b => {
-        b.classList.toggle('active', Number(b.dataset.id) === activeId);
-      });
-
-      if (activeId !== null) {
-        const selectedItem = dictionaryData.find(item => item.id === activeId);
-        if (selectedItem && selectedItem.precise) {
-          typeText(selectedItem.precise, 20, selectedItem.alternatives);
-        } else {
-          preciseOutput.textContent = DEFAULT_PLACEHOLDER;
-        }
-      } else {
-        preciseOutput.textContent = DEFAULT_PLACEHOLDER;
-      }
-    }
-
-    swapBtn.addEventListener('click', () => {
-      activeId = null;
-      updateUI();
-    });
 
     function spawnParticles(rect) {
       const centerX = rect.left + rect.width / 2;
@@ -850,8 +430,19 @@
       });
     });
 
-    renderBubbles();
-    typeText(DEFAULT_PLACEHOLDER, 28);
+    const submitForm = document.getElementById('submit-form');
+    const submitBtn = document.getElementById('submit-btn');
+
+    submitForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      submitBtn.classList.remove('bouncing');
+      void submitBtn.offsetWidth;
+      submitBtn.classList.add('bouncing');
+      setTimeout(() => submitBtn.classList.remove('bouncing'), 380);
+
+      submitForm.reset();
+    });
   </script>
 </body>
 </html>
