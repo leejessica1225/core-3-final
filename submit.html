@@ -634,8 +634,35 @@
       }
     });
 
+    // --- Merriam-Webster 사전 API로 단어가 사전에 있는지 확인 ---
+    const MW_API_KEY = 'e4955a06-e52e-4a3b-a06b-ed352a65a8c5';
+
+    async function isInDictionary(word) {
+      try {
+        const url = 'https://www.dictionaryapi.com/api/v3/references/collegiate/json/' +
+          encodeURIComponent(word) + '?key=' + MW_API_KEY;
+        const response = await fetch(url);
+        const data = await response.json();
+        // 사전에 있으면 단어 정보(객체) 목록이 오고, 없으면 비슷한 단어(글자) 목록이 옴
+        return Array.isArray(data) && data.length > 0 && typeof data[0] === 'object';
+      } catch (error) {
+        return false; // 인터넷 문제 등으로 확인 실패하면 연결하지 않음
+      }
+    }
+
+    // 저장된 목록을 불러와서 고친 뒤 다시 저장
+    function saveSubmitted(change) {
+      try {
+        const saved = JSON.parse(localStorage.getItem('submittedSlangs') || '[]');
+        change(saved);
+        localStorage.setItem('submittedSlangs', JSON.stringify(saved));
+      } catch (error) {
+        console.error('Could not save the submitted slang:', error);
+      }
+    }
+
     // --- 3) Submit ---
-    submitForm.addEventListener('submit', (e) => {
+    submitForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       // 아직 버블로 안 바뀐 글자가 있으면 마저 바꾸기
@@ -652,19 +679,13 @@
       submitBtn.classList.add('bouncing');
       setTimeout(() => submitBtn.classList.remove('bouncing'), 380);
 
-      // 입력한 내용을 브라우저(localStorage)에 저장 -> Translator 페이지에서 버블로 보여줌
-      try {
-        const saved = JSON.parse(localStorage.getItem('submittedSlangs') || '[]');
-        saved.push({
-          slang: slangInput.value.trim(),
-          precise: translationInput.value.trim(),
-          alternatives: preciseWords.slice(),
-          isNew: true                      // 아직 Translator에서 보여주지 않은 새 버블
-        });
-        localStorage.setItem('submittedSlangs', JSON.stringify(saved));
-      } catch (error) {
-        console.error('Could not save the submitted slang:', error);
-      }
+      // 입력한 내용 모아두기 (사전 확인하는 동안 칸이 비워져도 괜찮게)
+      const newSlang = {
+        slang: slangInput.value.trim(),
+        precise: translationInput.value.trim(),
+        alternatives: preciseWords.slice(),
+        isNew: true                        // 아직 Translator에서 보여주지 않은 새 버블
+      };
 
       // 처음 상태로 되돌리기
       submitForm.reset();
@@ -672,6 +693,19 @@
       renderWordBubbles();
       slangBubbleRow.innerHTML = '';
       slangInput.classList.remove('hidden');
+
+      // 1) 먼저 바로 저장 (곧바로 Translator로 넘어가도 버블이 보이게)
+      newSlang.id = Date.now();            // 나중에 이 항목을 다시 찾기 위한 번호
+      newSlang.dictionaryWords = [];
+      saveSubmitted((saved) => saved.push(newSlang));
+
+      // 2) 단어마다 사전에 있는지 확인한 뒤, 있는 단어만 저장 -> Translator에서 사전으로 연결됨
+      const checks = await Promise.all(newSlang.alternatives.map(isInDictionary));
+      const found = newSlang.alternatives.filter((word, i) => checks[i]);
+      saveSubmitted((saved) => {
+        const entry = saved.find((item) => item.id === newSlang.id);
+        if (entry) entry.dictionaryWords = found;
+      });
     });
   </script>
 </body>

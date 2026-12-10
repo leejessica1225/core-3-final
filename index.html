@@ -2086,7 +2086,8 @@
     }
 
     // Merriam-Webster 사전에 실제로 항목이 있는지 확인한 단어들 (이 목록에 있는 단어만 사전으로 연결)
-    // 사전에 없는 단어(예: "sounds good", "attention-seeking")나 사용자가 새로 추가한 단어는 연결 안 됨
+    // 사전에 없는 단어(예: "sounds good", "attention-seeking")는 연결 안 됨
+    // 사용자가 Submit한 단어는 Submit할 때 사전 API로 확인해서, 있는 단어만 이 목록에 추가됨
     const DICTIONARY_WORDS = new Set([
       "absolutely", "accountable", "acquaintances", "admiration", "admire", "allure", "amused", "annoys",
       "anxiety", "appealing", "assertive", "astonishment", "atmosphere", "attractive", "authentic",
@@ -2539,6 +2540,11 @@
     // - 방금 submit한 새 버블: 이번에 처음 들어왔을 때만 맨 왼쪽 위에서 빛남
     // - 이미 한 번 보여준 버블: 다음부터는 기본 슬랭들 맨 뒤로 (Delulu가 다시 맨 왼쪽 위)
     submittedSlangs.forEach((saved, index) => {
+      // Submit할 때 사전에서 확인된 단어는 사전 연결 목록에 추가
+      (saved.dictionaryWords || []).forEach((word) => {
+        DICTIONARY_WORDS.add(word.trim().toLowerCase());
+      });
+
       const item = {
         id: 100000 + index,          // 기본 슬랭(1~106)과 겹치지 않는 번호
         slang: saved.slang,
