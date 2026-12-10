@@ -342,11 +342,22 @@
       display: none;
     }
 
-    /* Precise language 단어가 2개 다 버블로 바뀌어 입력칸이 사라졌을 때,
-       입력칸이 있던 높이만큼 자리를 유지해서 Submit 버튼과 간격이 좁아지지 않게 */
-    .form-input.hidden + #word-bubble-row {
-      min-height: 51px;
-      align-items: flex-start;
+    /* 입력칸과 버블이 들어가는 자리: 입력칸 높이만큼 항상 유지해서
+       버블로 바뀌어도 위아래 간격이 줄거나 늘지 않음 (버블은 입력칸 왼쪽에 나란히) */
+    .field-slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 51px;   /* 입력칸 높이와 똑같이 고정 */
+    }
+
+    .field-slot .bubble-row {
+      flex-wrap: nowrap;
+    }
+
+    .field-slot .form-input {
+      flex: 1;
+      min-width: 0;
     }
 
     @media (max-width: 768px) {
@@ -380,8 +391,8 @@
         height: 44px;
         font-size: 19px;
       }
-      .form-input.hidden + #word-bubble-row {
-        min-height: 45px;
+      .field-slot {
+        height: 45px;
       }
     }
   </style>
@@ -411,14 +422,16 @@
     <form class="submit-form" id="submit-form">
       <div class="form-group">
         <label class="form-label" for="slang-input">Slang</label>
-        <input
-          type="text"
-          id="slang-input"
-          class="form-input"
-          placeholder="e.g. Delulu"
-          required
-        >
-        <div class="bubble-row" id="slang-bubble-row"></div>
+        <div class="field-slot">
+          <div class="bubble-row" id="slang-bubble-row"></div>
+          <input
+            type="text"
+            id="slang-input"
+            class="form-input"
+            placeholder="e.g. Delulu"
+            required
+          >
+        </div>
       </div>
 
       <div class="form-group">
@@ -433,13 +446,15 @@
 
       <div class="form-group">
         <label class="form-label" for="precise-input">Precise language</label>
-        <input
-          type="text"
-          id="precise-input"
-          class="form-input"
-          placeholder="e.g. unrealistic, overly optimistic"
-        >
-        <div class="bubble-row" id="word-bubble-row"></div>
+        <div class="field-slot">
+          <div class="bubble-row" id="word-bubble-row"></div>
+          <input
+            type="text"
+            id="precise-input"
+            class="form-input"
+            placeholder="e.g. unrealistic, overly optimistic"
+          >
+        </div>
       </div>
 
       <div class="submit-footer-row">
