@@ -2085,6 +2085,36 @@
       if (existingAlt) existingAlt.remove();
     }
 
+    // Merriam-Webster 사전에 실제로 항목이 있는지 확인한 단어들 (이 목록에 있는 단어만 사전으로 연결)
+    // 사전에 없는 단어(예: "sounds good", "attention-seeking")나 사용자가 새로 추가한 단어는 연결 안 됨
+    const DICTIONARY_WORDS = new Set([
+      "absolutely", "accountable", "acquaintances", "admiration", "admire", "allure", "amused", "annoys",
+      "anxiety", "appealing", "assertive", "astonishment", "atmosphere", "attractive", "authentic",
+      "aversion", "awkward", "background", "bitter", "boast", "bold", "bothered", "boycott", "catchy",
+      "charisma", "charm", "chastened", "chatter", "cheesy", "clich\u00e9d", "collection", "commit",
+      "companion", "compilation", "compulsive", "concern", "condemn", "confident", "connections",
+      "controversial", "conventional", "darling", "deception", "deceptive", "definitively", "delicious",
+      "detour", "devoted", "disconnect", "dishonest", "disorderly", "disregarded", "distraction",
+      "drained", "dramatic", "elite", "embarrassed", "embarrassing", "enemy", "enjoyable", "ensemble",
+      "evokes", "exactly", "excel", "excelled", "excellent", "excessive", "exclusive", "experience",
+      "expose", "failure", "faking", "false", "familiar", "fashion", "fixation", "flatter", "flaunt",
+      "flavorful", "frankly", "frustrates", "garbage", "genuinely", "gifted", "gossip", "harmful",
+      "harmless", "history", "honestly", "hysterical", "i know what you mean", "idolize", "ignored",
+      "impersonation", "impress", "impressive", "improvement", "impulsive", "inappropriate",
+      "inconsistent", "indifferent", "inflammatory", "influence", "influential", "insecurity",
+      "intending", "irritable", "irritated", "junk", "justified", "kindred", "legendary", "leveling up",
+      "linger", "luxurious", "manipulative", "mediocre", "memorable", "milestone", "misleading", "mood",
+      "nailed", "notice", "obsession", "odd", "old-school", "optimizing", "ordinary", "outdated",
+      "outfit", "outrageous", "outshine", "outstanding", "overpraise", "overwhelmed", "panicking",
+      "persist", "popularity", "preparing", "presence", "pretending", "pretentious", "promising",
+      "provocative", "questionable", "ramble", "realistically", "reasonable", "reassuring", "resembles",
+      "resentful", "restrict", "rival", "rumors", "ruthless", "self-centered", "seriously", "setback",
+      "sincerely", "sketchy", "skilled", "socialize", "somewhat", "spiraling", "style", "stylish",
+      "submissive", "subtly", "success", "surpass", "sweetheart", "temperamental", "transformation",
+      "unapologetic", "unappealing", "unattractive", "unbothered", "underwhelming", "unpredictable",
+      "unrealistic", "unreliable", "unsolicited", "victory", "warning", "withhold"
+    ]);
+
     function renderAlternatives(alternatives) {
       clearAlternatives();
       if (!alternatives || alternatives.length === 0) return;
@@ -2098,13 +2128,13 @@
       row.appendChild(label);
 
       alternatives.forEach((word, idx) => {
-        // 한 단어면: 버블을 누르면 Merriam-Webster 사전에서 그 단어 뜻을 새 탭으로 열기
-        // 두 단어 이상(띄어쓰기 있음)이면: 사전에 항목이 없을 수 있어서 링크 없이 그냥 버블
-        const isOneWord = !word.trim().includes(' ');
-        const badge = document.createElement(isOneWord ? 'a' : 'span');
+        // 사전에 있는 단어면: 버블을 누르면 Merriam-Webster에서 그 단어 뜻을 새 탭으로 열기
+        // 사전에 없는 단어면: 링크 없이 그냥 버블 (눌러도 아무것도 안 열림)
+        const inDictionary = DICTIONARY_WORDS.has(word.trim().toLowerCase());
+        const badge = document.createElement(inDictionary ? 'a' : 'span');
         badge.className = 'alt-bubble';
         badge.textContent = word;
-        if (isOneWord) {
+        if (inDictionary) {
           badge.href = 'https://www.merriam-webster.com/dictionary/' + encodeURIComponent(word.trim());
           badge.target = '_blank';
           badge.rel = 'noopener noreferrer';
