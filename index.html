@@ -255,11 +255,14 @@
       width: 100%;
       height: calc(var(--bubble-height) * 6 + var(--bubble-gap) * 5);
       position: relative;
-      /* 버블이 커질 때(hover/클릭) 잘리지 않도록 보이는 영역을 박스보다 살짝 넓게 (위아래 4px, 좌우 8px) */
-      clip-path: inset(-4px -8px);
       cursor: grab;
       touch-action: none;   /* 모바일에서 드래그할 때 페이지가 스크롤되지 않게 */
       user-select: none;
+    }
+
+    /* 박스 모서리에 걸쳐서 잘린 버블은 hover해도 커지지 않음 (잘린 선이 박스 밖으로 밀려나지 않게) */
+    .slang-list .slang-bubble.cut:hover {
+      transform: none;
     }
 
     .slang-list.dragging {
@@ -2228,6 +2231,17 @@
               const bubble = createBubble(b.item);
               bubble.style.left = Math.round(x) + 'px'; // 픽셀 단위로 반올림해서 선이 또렷하게
               bubble.style.top = Math.round(y) + 'px';
+
+              // 박스 밖으로 나간 부분만 버블마다 잘라냄
+              // (박스 전체를 자르지 않으니, 안쪽 버블은 hover로 커져도 잘리지 않음)
+              const cutLeft = Math.max(0, -Math.round(x));
+              const cutRight = Math.max(0, Math.round(x) + b.width - viewWidth);
+              const cutTop = Math.max(0, -Math.round(y));
+              const cutBottom = Math.max(0, Math.round(y) + BUBBLE_HEIGHT - viewHeight);
+              if (cutLeft || cutRight || cutTop || cutBottom) {
+                bubble.style.clipPath = `inset(${cutTop}px ${cutRight}px ${cutBottom}px ${cutLeft}px)`;
+                bubble.classList.add('cut');
+              }
               slangContainer.appendChild(bubble);
             }
             x += b.width + GAP;
