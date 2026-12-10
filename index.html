@@ -370,7 +370,10 @@
       opacity: 0;
       animation: altBubblePop 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       text-decoration: none;   /* 링크 밑줄 없이 기존 버블 모양 그대로 */
-      cursor: pointer;
+    }
+
+    a.alt-bubble {
+      cursor: pointer;          /* 사전으로 연결되는 버블만 손가락 커서 */
     }
 
     .translator-footer {
@@ -2095,13 +2098,17 @@
       row.appendChild(label);
 
       alternatives.forEach((word, idx) => {
-        // 버블을 누르면 Merriam-Webster 사전에서 그 단어 뜻을 새 탭으로 열기
-        const badge = document.createElement('a');
+        // 한 단어면: 버블을 누르면 Merriam-Webster 사전에서 그 단어 뜻을 새 탭으로 열기
+        // 두 단어 이상(띄어쓰기 있음)이면: 사전에 항목이 없을 수 있어서 링크 없이 그냥 버블
+        const isOneWord = !word.trim().includes(' ');
+        const badge = document.createElement(isOneWord ? 'a' : 'span');
         badge.className = 'alt-bubble';
         badge.textContent = word;
-        badge.href = 'https://www.merriam-webster.com/dictionary/' + encodeURIComponent(word);
-        badge.target = '_blank';
-        badge.rel = 'noopener noreferrer';
+        if (isOneWord) {
+          badge.href = 'https://www.merriam-webster.com/dictionary/' + encodeURIComponent(word.trim());
+          badge.target = '_blank';
+          badge.rel = 'noopener noreferrer';
+        }
         badge.style.animationDelay = `${(idx + 1) * 90}ms`;
         row.appendChild(badge);
       });
