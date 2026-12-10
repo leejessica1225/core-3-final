@@ -227,6 +227,7 @@
     <nav class="top-nav">
       <a href="index.html" class="top-nav-item">Translator</a>
       <a href="submit.html" class="top-nav-item">Submit a translation</a>
+      <button type="button" id="music-btn" class="top-nav-item">♪ Play music</button>
     </nav>
   </div>
 
@@ -319,6 +320,129 @@
         }, 420);
         logoTimers.set(box, timer);
       });
+    });
+    // --- 엔딩 크레딧 배경음 (Web Audio) ---
+    // 브라우저는 클릭 없이 소리를 자동 재생하지 못하게 막기 때문에 버튼으로 켜고 끕니다.
+    let audioCtx = null;
+    let masterGain = null;   // 전체 볼륨 (페이드 인/아웃용)
+    let musicTimer = null;
+    let isPlaying = false;
+    let chordIndex = 0;
+
+    const CHORD_LENGTH = 4; // 코드 하나당 4초
+
+    // 잔잔한 코드 진행: Cmaj7 -> Am7 -> Fmaj7 -> G
+    const CHORDS = [
+      [261.63, 329.63, 392.0, 493.88], // C E G B
+      [220.0, 261.63, 329.63, 392.0],  // A C E G
+      [174.61, 220.0, 261.63, 329.63], // F A C E
+      [196.0, 246.94, 293.66, 392.0]   // G B D G
+    ];
+
+    // 코드 위에 반짝이는 벨 멜로디 (코드마다 2음)
+    const MELODY = [
+      [659.25, 783.99], // E5 G5
+      [523.25, 659.25], // C5 E5
+      [440.0, 523.25],  // A4 C5
+      [587.33, 493.88]  // D5 B4
+    ];
+
+    // 천천히 커졌다 사라지는 부드러운 패드 소리
+    function playPad(freq, start, dur, volume) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(volume, start + 1.2);   // 천천히 커짐
+      gain.gain.linearRampToValueAtTime(0.0001, start + dur);   // 천천히 사라짐
+
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(start);
+      osc.stop(start + dur + 0.1);
+    }
+
+    // 톡 치고 은은하게 사라지는 벨 소리
+    function playBell(freq, start) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.035, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.8);
+
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(start);
+      osc.stop(start + 1.9);
+    }
+
+    // 코드 하나(4초 분량)를 재생하고 다음 코드로 넘어감
+    function playNextChord() {
+      const start = audioCtx.currentTime + 0.05;
+      const chord = CHORDS[chordIndex];
+      const melody = MELODY[chordIndex];
+
+      // 패드: 앞뒤 코드가 살짝 겹치도록 길이를 조금 길게
+      chord.forEach((freq) => {
+        playPad(freq, start, CHORD_LENGTH + 0.8, 0.025);
+      });
+
+      // 베이스: 코드의 첫 음을 한 옥타브 아래로
+      playPad(chord[0] / 2, start, CHORD_LENGTH + 0.8, 0.05);
+
+      // 벨 멜로디
+      playBell(melody[0], start + 0.5);
+      playBell(melody[1], start + 2.5);
+
+      chordIndex = (chordIndex + 1) % CHORDS.length;
+    }
+
+    function startMusic() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        audioCtx = new AudioContextClass();
+        masterGain = audioCtx.createGain();
+        masterGain.connect(audioCtx.destination);
+      }
+      audioCtx.resume();
+
+      // 2초 동안 페이드 인
+      const now = audioCtx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+      masterGain.gain.linearRampToValueAtTime(1, now + 2);
+
+      playNextChord();
+      musicTimer = setInterval(playNextChord, CHORD_LENGTH * 1000);
+      isPlaying = true;
+    }
+
+    function stopMusic() {
+      clearInterval(musicTimer);
+
+      // 1초 동안 페이드 아웃
+      const now = audioCtx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+      masterGain.gain.linearRampToValueAtTime(0, now + 1);
+      isPlaying = false;
+    }
+
+    const musicBtn = document.getElementById('music-btn');
+    musicBtn.addEventListener('click', () => {
+      if (isPlaying) {
+        stopMusic();
+        musicBtn.textContent = '♪ Play music';
+      } else {
+        startMusic();
+        musicBtn.textContent = '♪ Stop music';
+      }
     });
   </script>
 </body>
