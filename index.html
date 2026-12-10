@@ -249,14 +249,28 @@
       transform: scale(1.06);
     }
 
+    /* 슬랭 버블 영역: 크기는 고정(6줄 높이), 안쪽은 드래그로 끝없이 이동하는 캔버스 */
     .slang-list {
       grid-column: 1;
       width: 100%;
-      display: flex;
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-content: flex-start;
-      gap: var(--bubble-gap);
+      height: calc(var(--bubble-height) * 6 + var(--bubble-gap) * 5);
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;   /* 모바일에서 드래그할 때 페이지가 스크롤되지 않게 */
+      user-select: none;
+    }
+
+    .slang-list.dragging {
+      cursor: grabbing;
+    }
+
+    .slang-list .slang-bubble {
+      position: absolute;
+    }
+
+    .slang-list.dragging .slang-bubble {
+      cursor: grabbing;
     }
 
     .slang-bubble {
@@ -1000,23 +1014,160 @@
       bounceTimers.set(el, timer);
     }
 
-    function renderBubbles() {
-      slangContainer.innerHTML = '';
+    // --- 무한 캔버스 (드래그하면 슬랭 버블이 끝없이 이어짐) ---
+    const BUBBLE_HEIGHT = 46;
+    const GAP = 12;
+    const ROW_STEP = BUBBLE_HEIGHT + GAP; // 한 줄의 높이 + 줄 간격
+
+    let rows = [];       // 줄마다 [{ item, width }] 목록과 줄 전체 길이
+    let offsetX = 0;     // 캔버스가 움직인 거리
+    let offsetY = 0;
+
+    // 음수에서도 올바르게 동작하는 나머지 계산 (예: mod(-1, 5) = 4)
+    function mod(n, m) {
+      return ((n % m) + m) % m;
+    }
+
+    // 버블 하나 만들기
+    function createBubble(item) {
+      const bubble = document.createElement('button');
+      bubble.className = 'slang-bubble';
+      bubble.textContent = item.slang;
+      bubble.dataset.id = item.id;
+      if (item.id === activeId) bubble.classList.add('active');
+
+      bubble.addEventListener('click', () => {
+        if (wasDragged) return; // 드래그한 거면 클릭으로 치지 않음
+        cycleThemeColor();
+        triggerBounce(bubble);
+        toggleSelection(item.id);
+      });
+      return bubble;
+    }
+
+    // 1) 버블들의 너비를 재서 박스 너비에 맞게 줄을 나눔 (처음 모습은 예전과 같음)
+    function buildRows() {
+      const boxWidth = slangContainer.clientWidth;
+      rows = [];
+      let current = { bubbles: [], width: 0 };
 
       dictionaryData.forEach((item) => {
-        const bubble = document.createElement('button');
-        bubble.className = 'slang-bubble';
-        bubble.textContent = item.slang;
-        bubble.dataset.id = item.id;
+        // 화면 밖에 잠깐 그려서 너비 측정
+        const temp = createBubble(item);
+        temp.style.visibility = 'hidden';
+        slangContainer.appendChild(temp);
+        const width = temp.offsetWidth;
+        temp.remove();
 
-        bubble.addEventListener('click', () => {
-          cycleThemeColor();
-          triggerBounce(bubble);
-          toggleSelection(item.id);
-        });
-        slangContainer.appendChild(bubble);
+        if (current.bubbles.length > 0 && current.width + width > boxWidth) {
+          rows.push(current);
+          current = { bubbles: [], width: 0 };
+        }
+        current.bubbles.push({ item: item, width: width });
+        current.width += width + GAP; // 줄 길이 = 버블 너비 + 간격 (반복될 때 간격 유지)
       });
+      if (current.bubbles.length > 0) rows.push(current);
     }
+
+    // 2) 지금 보이는 영역만큼 버블을 그림 (줄은 위아래로, 각 줄은 좌우로 반복)
+    function renderBubbles() {
+      if (rows.length === 0) return;
+      const viewWidth = slangContainer.clientWidth;
+      const viewHeight = slangContainer.clientHeight;
+      slangContainer.innerHTML = '';
+
+      const firstRow = Math.floor(-offsetY / ROW_STEP);
+      for (let r = firstRow; r * ROW_STEP + offsetY < viewHeight; r++) {
+        const row = rows[mod(r, rows.length)];
+        const y = r * ROW_STEP + offsetY;
+
+        // 왼쪽 바깥에서 시작해서 오른쪽 끝을 넘을 때까지 같은 줄을 반복
+        let x = mod(offsetX, row.width) - row.width;
+        while (x < viewWidth) {
+          row.bubbles.forEach((b) => {
+            if (x + b.width > 0 && x < viewWidth) {
+              const bubble = createBubble(b.item);
+              bubble.style.left = x + 'px';
+              bubble.style.top = y + 'px';
+              slangContainer.appendChild(bubble);
+            }
+            x += b.width + GAP;
+          });
+        }
+      }
+    }
+
+    // 3) 드래그 + 놓았을 때 미끄러지는 관성
+    let isPointerDown = false;
+    let wasDragged = false;
+    let startX = 0;
+    let startY = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let velocityX = 0;
+    let velocityY = 0;
+    let momentumFrame = null;
+
+    slangContainer.addEventListener('pointerdown', (e) => {
+      isPointerDown = true;
+      wasDragged = false;
+      startX = lastX = e.clientX;
+      startY = lastY = e.clientY;
+      velocityX = 0;
+      velocityY = 0;
+      cancelAnimationFrame(momentumFrame);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isPointerDown) return;
+
+      // 5px 이상 움직여야 드래그로 인정 (살짝 떨린 클릭은 클릭으로)
+      if (!wasDragged && Math.hypot(e.clientX - startX, e.clientY - startY) > 5) {
+        wasDragged = true;
+        slangContainer.classList.add('dragging');
+      }
+      if (!wasDragged) return;
+
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      offsetX += dx;
+      offsetY += dy;
+      velocityX = dx;
+      velocityY = dy;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      renderBubbles();
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      slangContainer.classList.remove('dragging');
+      if (wasDragged) {
+        glide();
+        // 클릭 이벤트가 끝난 뒤에 드래그 표시를 지움
+        setTimeout(() => { wasDragged = false; }, 0);
+      }
+    });
+
+    // 손을 놓으면 점점 느려지면서 멈춤
+    function glide() {
+      velocityX *= 0.93;
+      velocityY *= 0.93;
+      if (Math.abs(velocityX) < 0.2 && Math.abs(velocityY) < 0.2) return;
+      offsetX += velocityX;
+      offsetY += velocityY;
+      renderBubbles();
+      momentumFrame = requestAnimationFrame(glide);
+    }
+
+    // 화면 크기가 바뀌거나 폰트가 늦게 로드되면 줄을 다시 계산
+    function rebuildCanvas() {
+      buildRows();
+      renderBubbles();
+    }
+    window.addEventListener('resize', rebuildCanvas);
+    if (document.fonts) document.fonts.ready.then(rebuildCanvas);
 
     function toggleSelection(id) {
       if (activeId === id) {
@@ -1112,7 +1263,7 @@
       });
     });
 
-    renderBubbles();
+    rebuildCanvas();
     typeText(DEFAULT_PLACEHOLDER, 28);
   </script>
 </body>
