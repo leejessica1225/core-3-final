@@ -227,7 +227,6 @@
     <nav class="top-nav">
       <a href="index.html" class="top-nav-item">Translator</a>
       <a href="submit.html" class="top-nav-item">Submit a translation</a>
-      <button type="button" id="music-btn" class="top-nav-item">♪ Play music</button>
     </nav>
   </div>
 
@@ -322,7 +321,7 @@
       });
     });
     // --- 엔딩 크레딧 배경음 (Web Audio) ---
-    // 브라우저는 클릭 없이 소리를 자동 재생하지 못하게 막기 때문에 버튼으로 켜고 끕니다.
+    // 페이지에 들어오면 바로 재생되고, 페이지를 떠나면 자동으로 멈춥니다.
     let audioCtx = null;
     let masterGain = null;   // 전체 볼륨 (페이드 인/아웃용)
     let musicTimer = null;
@@ -403,6 +402,7 @@
     }
 
     function startMusic() {
+      if (isPlaying) return; // 이미 재생 중이면 중복 실행 방지
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return;
@@ -424,6 +424,7 @@
     }
 
     function stopMusic() {
+      if (!isPlaying) return;
       clearInterval(musicTimer);
 
       // 1초 동안 페이드 아웃
@@ -434,14 +435,26 @@
       isPlaying = false;
     }
 
-    const musicBtn = document.getElementById('music-btn');
-    musicBtn.addEventListener('click', () => {
-      if (isPlaying) {
+    // 1) 페이지에 들어오자마자 재생 시도
+    startMusic();
+
+    // 2) 브라우저가 자동 재생을 막았다면(예: 주소창에 직접 입력해서 들어온 경우)
+    //    화면을 처음 클릭/터치/키 입력하는 순간 바로 재생
+    function unlockAudio() {
+      if (audioCtx && audioCtx.state !== 'running') {
+        audioCtx.resume();
+      }
+    }
+    ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach((eventName) => {
+      window.addEventListener(eventName, unlockAudio);
+    });
+
+    // 3) 다른 탭으로 가면 멈추고, 다시 돌아오면 이어서 재생
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
         stopMusic();
-        musicBtn.textContent = '♪ Play music';
       } else {
         startMusic();
-        musicBtn.textContent = '♪ Stop music';
       }
     });
   </script>
