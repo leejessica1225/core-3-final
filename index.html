@@ -2227,6 +2227,15 @@
               const bubble = createBubble(b.item);
               bubble.style.left = Math.round(x) + 'px'; // 픽셀 단위로 반올림해서 선이 또렷하게
               bubble.style.top = Math.round(y) + 'px';
+
+              // 모서리에 닿은 버블은 hover로 커질 때 박스 안쪽으로만 커지게 (잘림 방지)
+              let originX = 'center';
+              if (x <= 0.5) originX = 'left';
+              else if (x + b.width >= viewWidth - 0.5) originX = 'right';
+              let originY = 'center';
+              if (y <= 0.5) originY = 'top';
+              else if (y + BUBBLE_HEIGHT >= viewHeight - 0.5) originY = 'bottom';
+              bubble.style.transformOrigin = originX + ' ' + originY;
               slangContainer.appendChild(bubble);
             }
             x += b.width + GAP;
