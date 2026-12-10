@@ -265,6 +265,20 @@
       transform: none;
     }
 
+    /* 새로 submit된 버블: 은은하게 빛나는 효과 (한 번 눌러보면 사라짐) */
+    @keyframes newGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 var(--fg-color);
+      }
+      50% {
+        box-shadow: 0 0 12px 2px var(--fg-color);
+      }
+    }
+
+    .slang-bubble.new-glow {
+      animation: newGlow 1.6s ease-in-out infinite;
+    }
+
     .slang-list.dragging {
       cursor: grabbing;
     }
@@ -2153,9 +2167,11 @@
       bubble.textContent = item.slang;
       bubble.dataset.id = item.id;
       if (item.id === activeId) bubble.classList.add('active');
+      if (item.isNew) bubble.classList.add('new-glow');
 
       bubble.addEventListener('click', () => {
         if (wasDragged) return; // 드래그한 거면 클릭으로 치지 않음
+        if (item.isNew) markAsSeen(item);
         cycleThemeColor();
         triggerBounce(bubble);
         toggleSelection(item.id);
@@ -2467,6 +2483,31 @@
         logoTimers.set(box, timer);
       });
     });
+
+    // --- Submit a translation 페이지에서 사용자가 추가한 슬랭 불러오기 ---
+    const submittedSlangs = JSON.parse(localStorage.getItem('submittedSlangs') || '[]');
+
+    // 하나씩 맨 앞에 끼워 넣으면, 가장 최근에 추가한 것이 맨 왼쪽 위에 오게 됨
+    submittedSlangs.forEach((saved, index) => {
+      dictionaryData.unshift({
+        id: 100000 + index,          // 기본 슬랭(1~106)과 겹치지 않는 번호
+        slang: saved.slang,
+        precise: saved.precise,
+        alternatives: saved.alternatives,
+        isNew: saved.isNew,
+        savedIndex: index
+      });
+    });
+
+    // 새 버블을 한 번 눌러보면 빛나는 효과를 끄고 저장
+    function markAsSeen(item) {
+      item.isNew = false;
+      submittedSlangs[item.savedIndex].isNew = false;
+      localStorage.setItem('submittedSlangs', JSON.stringify(submittedSlangs));
+      document.querySelectorAll(`.slang-bubble[data-id="${item.id}"]`).forEach((b) => {
+        b.classList.remove('new-glow');
+      });
+    }
 
     rebuildCanvas();
     typeText(DEFAULT_PLACEHOLDER, 28);
