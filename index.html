@@ -2485,7 +2485,13 @@
     });
 
     // --- Submit a translation 페이지에서 사용자가 추가한 슬랭 불러오기 ---
-    const submittedSlangs = JSON.parse(localStorage.getItem('submittedSlangs') || '[]');
+    let submittedSlangs = [];
+    try {
+      submittedSlangs = JSON.parse(localStorage.getItem('submittedSlangs') || '[]');
+    } catch (error) {
+      // 저장소를 쓸 수 없는 환경이면 기본 슬랭만 보여줌
+      submittedSlangs = [];
+    }
 
     // 하나씩 맨 앞에 끼워 넣으면, 가장 최근에 추가한 것이 맨 왼쪽 위에 오게 됨
     submittedSlangs.forEach((saved, index) => {
@@ -2503,11 +2509,19 @@
     function markAsSeen(item) {
       item.isNew = false;
       submittedSlangs[item.savedIndex].isNew = false;
-      localStorage.setItem('submittedSlangs', JSON.stringify(submittedSlangs));
+      try {
+        localStorage.setItem('submittedSlangs', JSON.stringify(submittedSlangs));
+      } catch (error) {}
       document.querySelectorAll(`.slang-bubble[data-id="${item.id}"]`).forEach((b) => {
         b.classList.remove('new-glow');
       });
     }
+
+    // 뒤로가기로 돌아왔을 때 브라우저가 예전 화면을 그대로 보여주는 경우가 있어서,
+    // 그럴 땐 새로고침해서 방금 submit한 버블이 보이게 함
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) location.reload();
+    });
 
     rebuildCanvas();
     typeText(DEFAULT_PLACEHOLDER, 28);

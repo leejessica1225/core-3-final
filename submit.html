@@ -450,14 +450,18 @@
         .filter((word) => word !== '')
         .slice(0, 2);                      // 단어 버블은 최대 2개
 
-      const saved = JSON.parse(localStorage.getItem('submittedSlangs') || '[]');
-      saved.push({
-        slang: slang,
-        precise: meaning,
-        alternatives: words,
-        isNew: true                        // 아직 Translator에서 눌러보지 않은 새 버블
-      });
-      localStorage.setItem('submittedSlangs', JSON.stringify(saved));
+      try {
+        const saved = JSON.parse(localStorage.getItem('submittedSlangs') || '[]');
+        saved.push({
+          slang: slang,
+          precise: meaning,
+          alternatives: words,
+          isNew: true                      // 아직 Translator에서 눌러보지 않은 새 버블
+        });
+        localStorage.setItem('submittedSlangs', JSON.stringify(saved));
+      } catch (error) {
+        console.error('Could not save the submitted slang:', error);
+      }
 
       submitForm.reset();
     });
