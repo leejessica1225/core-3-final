@@ -342,6 +342,13 @@
       display: none;
     }
 
+    /* Precise language 단어가 2개 다 버블로 바뀌어 입력칸이 사라졌을 때,
+       입력칸이 있던 높이만큼 자리를 유지해서 Submit 버튼과 간격이 좁아지지 않게 */
+    .form-input.hidden + #word-bubble-row {
+      min-height: 51px;
+      align-items: flex-start;
+    }
+
     @media (max-width: 768px) {
       body {
         padding: 20px;
@@ -372,6 +379,9 @@
       .submit-btn {
         height: 44px;
         font-size: 19px;
+      }
+      .form-input.hidden + #word-bubble-row {
+        min-height: 45px;
       }
     }
   </style>
