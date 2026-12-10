@@ -1123,6 +1123,222 @@
           playNoise(now, 0.1, 0.05);
           return;
         }
+
+        // 77. Beige Flag: 좋지도 나쁘지도 않은 엉뚱한 "보잉" 소리
+        if (id === 77) {
+          playSlide(200, 400, now, 0.1, 'triangle', 0.09);
+          playSlide(400, 250, now + 0.1, 0.2, 'triangle', 0.09);
+          return;
+        }
+
+        // 78. Red Flag: 위험을 알리는 사이렌 (위아래로 2번)
+        if (id === 78) {
+          playSlide(600, 900, now, 0.15, 'square', 0.04);
+          playSlide(900, 600, now + 0.15, 0.15, 'square', 0.04);
+          playSlide(600, 900, now + 0.3, 0.15, 'square', 0.04);
+          playSlide(900, 600, now + 0.45, 0.15, 'square', 0.04);
+          return;
+        }
+
+        // 79. Green Flag: 안심되는 밝은 상승 3음 (D5 -> F#5 -> A5)
+        if (id === 79) {
+          playMelody([587.33, 739.99, 880.0], now, 0.1, 0.3, 'sine', 0.07);
+          return;
+        }
+
+        // 80. Pick-Me: "저요! 저요!" 하듯 높게 튀어 오르는 3연속 슬라이드
+        if (id === 80) {
+          for (let i = 0; i < 3; i++) {
+            playSlide(700, 1100, now + i * 0.1, 0.08, 'square', 0.035);
+          }
+          return;
+        }
+
+        // 81. Simp: 사랑에 빠져 "하아~" 하고 녹아내리는 한숨 (G5 -> C5)
+        if (id === 81) {
+          playSlide(783.99, 523.25, now, 0.6, 'sine', 0.08);
+          return;
+        }
+
+        // 82. Stan: 팬들이 짝짝짝 박수 치며 환호하는 소리
+        if (id === 82) {
+          for (let i = 0; i < 4; i++) {
+            playNoise(now + i * 0.1, 0.05, 0.08);
+          }
+          playTone(1046.5, now + 0.4, 0.3, 'triangle', 0.05);
+          return;
+        }
+
+        // 83. Gatekeep: 문을 "철컥" 잠그는 소리
+        if (id === 83) {
+          playTone(300, now, 0.04, 'square', 0.05);
+          playNoise(now + 0.05, 0.03, 0.06);
+          playSlide(150, 60, now + 0.08, 0.15, 'sine', 0.15);
+          return;
+        }
+
+        // 84. Touch Grass: 밖에서 들리는 새 지저귐 3번
+        if (id === 84) {
+          for (let i = 0; i < 3; i++) {
+            playSlide(2000, 2600, now + i * 0.12, 0.06, 'sine', 0.04);
+          }
+          return;
+        }
+
+        // 85. Rent Free: 머릿속에서 계속 맴돌며 작아지는 반복 멜로디 (G5 -> E5 반복)
+        if (id === 85) {
+          const notes = [783.99, 659.25, 783.99, 659.25, 783.99, 659.25];
+          notes.forEach((freq, i) => {
+            playTone(freq, now + i * 0.1, 0.1, 'triangle', 0.07 - i * 0.01);
+          });
+          return;
+        }
+
+        // 86. Main Character: 스포트라이트가 켜지듯 올라가서 터지는 웅장한 화음 (D 메이저)
+        if (id === 86) {
+          playSlide(150, 300, now, 0.2, 'triangle', 0.05);
+          [293.66, 369.99, 440.0, 587.33].forEach((freq) => playTone(freq, now + 0.2, 0.7, 'triangle', 0.045));
+          return;
+        }
+
+        // 87. Side Quest: 게임에서 퀘스트를 받는 8비트 징글 (A4 -> E5 -> A5 -> B5)
+        if (id === 87) {
+          playMelody([440.0, 659.25, 880.0, 987.77], now, 0.07, 0.07, 'square', 0.04);
+          return;
+        }
+
+        // 88. It's Giving: "흐음~" 하고 느낌을 음미하는 올라갔다 내려갔다 슬라이드
+        if (id === 88) {
+          playSlide(400, 600, now, 0.15, 'sine', 0.08);
+          playSlide(600, 450, now + 0.15, 0.2, 'sine', 0.08);
+          return;
+        }
+
+        // 89. Standing on Business: 쿵! 쿵! 쾅! 단호하게 밟는 저음 3번 (C3 -> C3 -> G2)
+        if (id === 89) {
+          playMelody([130.81, 130.81, 98.0], now, 0.15, 0.1, 'square', 0.07);
+          return;
+        }
+
+        // 90. Out of Pocket: 갑자기 튀어나온 듯 쭉 떨어지는 휘슬
+        if (id === 90) {
+          playSlide(1500, 200, now, 0.4, 'sine', 0.07);
+          return;
+        }
+
+        // 91. BFFR: "진심이야?" 하고 두 번째가 더 세게 찍는 저음 (B3 -> B3)
+        if (id === 91) {
+          playTone(246.94, now, 0.1, 'square', 0.03);
+          playTone(246.94, now + 0.15, 0.2, 'square', 0.07);
+          return;
+        }
+
+        // 92. IYKYK: 아는 사람만 아는 속삭이는 높은 2음 (E6 -> B5)
+        if (id === 92) {
+          playTone(1318.51, now, 0.15, 'sine', 0.03);
+          playTone(987.77, now + 0.15, 0.2, 'sine', 0.03);
+          return;
+        }
+
+        // 93. ONG: 맹세하듯 엄숙하게 울리는 오르간 화음 (G3 + D4 + G4)
+        if (id === 93) {
+          playTone(196.0, now, 0.6, 'triangle', 0.06);
+          playTone(293.66, now, 0.6, 'triangle', 0.05);
+          playTone(392.0, now, 0.6, 'triangle', 0.05);
+          return;
+        }
+
+        // 94. ICL: 솔직하게 털어놓는 잔잔한 하강 3음 (C5 -> A4 -> F4)
+        if (id === 94) {
+          playMelody([523.25, 440.0, 349.23], now, 0.14, 0.2, 'sine', 0.06);
+          return;
+        }
+
+        // 95. W: 이겼다! 화음 + 높은 C (C5 + E5 + G5, C6)
+        if (id === 95) {
+          playTone(523.25, now, 0.15, 'square', 0.035);
+          playTone(659.25, now, 0.15, 'square', 0.035);
+          playTone(783.99, now, 0.15, 'square', 0.035);
+          playTone(1046.5, now + 0.15, 0.35, 'square', 0.04);
+          return;
+        }
+
+        // 96. L: 졌다... 내려가다 바닥으로 꺼지는 소리 (G4 -> D4 -> G3)
+        if (id === 96) {
+          playTone(392.0, now, 0.15, 'sawtooth', 0.04);
+          playTone(293.66, now + 0.15, 0.15, 'sawtooth', 0.04);
+          playSlide(293.66, 196.0, now + 0.3, 0.35, 'sawtooth', 0.04);
+          return;
+        }
+
+        // 97. Slaps: "찰싹!" 때리는 소리 + 묵직한 베이스
+        if (id === 97) {
+          playNoise(now, 0.05, 0.12);
+          playSlide(100, 60, now, 0.3, 'sine', 0.15);
+          return;
+        }
+
+        // 98. Bop: 통통 튀는 베이스 그루브 (C4 -> C5 -> G4 -> C5)
+        if (id === 98) {
+          playMelody([261.63, 523.25, 392.0, 523.25], now, 0.11, 0.08, 'triangle', 0.08);
+          return;
+        }
+
+        // 99. Pookie: 귀엽게 "뿅뿅" 올라가는 소리 2번
+        if (id === 99) {
+          playSlide(900, 1300, now, 0.08, 'sine', 0.07);
+          playSlide(900, 1300, now + 0.12, 0.08, 'sine', 0.07);
+          return;
+        }
+
+        // 100. Twin: 똑같은 음 두 개가 살짝 어긋나며 함께 울리는 소리 (E5 + E5)
+        if (id === 100) {
+          playTone(659.25, now, 0.45, 'sine', 0.06);
+          playTone(663.0, now, 0.45, 'sine', 0.06);
+          return;
+        }
+
+        // 101. Tuff: 거칠고 묵직한 한 방 (D2 + A2 + 노이즈)
+        if (id === 101) {
+          playTone(73.42, now, 0.25, 'sawtooth', 0.08);
+          playTone(110.0, now, 0.25, 'sawtooth', 0.06);
+          playNoise(now, 0.08, 0.06);
+          return;
+        }
+
+        // 102. Flex: 힘을 "으쌰" 주며 올라가서 버티는 소리
+        if (id === 102) {
+          playSlide(200, 600, now, 0.2, 'square', 0.04);
+          playTone(600, now + 0.2, 0.25, 'square', 0.04);
+          return;
+        }
+
+        // 103. Finna: 이제 막 하려는 듯 계단처럼 올라가다 멈추는 소리 (C4 -> D4 -> E4 -> F4)
+        if (id === 103) {
+          playMelody([261.63, 293.66, 329.63, 349.23], now, 0.09, 0.08, 'triangle', 0.08);
+          return;
+        }
+
+        // 104. Periodt: 할 말 끝! 마침표를 찍는 두 번의 단호한 소리 (C5, C3 + C4)
+        if (id === 104) {
+          playTone(523.25, now, 0.08, 'triangle', 0.09);
+          playTone(130.81, now + 0.15, 0.3, 'triangle', 0.1);
+          playTone(261.63, now + 0.15, 0.3, 'triangle', 0.07);
+          return;
+        }
+
+        // 105. I'm Weak: "하하하하" 웃음이 터지는 빠른 하강 5음
+        if (id === 105) {
+          playMelody([783.99, 739.99, 698.46, 659.25, 622.25], now, 0.07, 0.06, 'sine', 0.08);
+          return;
+        }
+
+        // 106. Sheesh: "쉬이이잇~" 길게 감탄하는 소리 (노이즈 + 올라가는 톤)
+        if (id === 106) {
+          playNoise(now, 0.5, 0.04);
+          playSlide(600, 900, now, 0.5, 'sine', 0.05);
+          return;
+        }
       }
 
       // 기본 버블 팝 / 해제 사운드
@@ -1651,6 +1867,186 @@
         slang: "Cancel",
         precise: "To publicly criticize or reject someone for their actions or behavior.",
         alternatives: ["condemn", "boycott"]
+      },
+      {
+        id: 77,
+        slang: "Beige Flag",
+        precise: "A quirky or unusual trait that isn't necessarily good or bad.",
+        alternatives: ["odd", "harmless"]
+      },
+      {
+        id: 78,
+        slang: "Red Flag",
+        precise: "A warning sign that someone's behavior or a situation may be problematic.",
+        alternatives: ["warning", "concern"]
+      },
+      {
+        id: 79,
+        slang: "Green Flag",
+        precise: "A positive quality or behavior that suggests someone is trustworthy or compatible.",
+        alternatives: ["reassuring", "promising"]
+      },
+      {
+        id: 80,
+        slang: "Pick-Me",
+        precise: "Someone who seeks attention or approval by trying to appear different or better than others.",
+        alternatives: ["attention-seeking", "approval-driven"]
+      },
+      {
+        id: 81,
+        slang: "Simp",
+        precise: "Someone who shows excessive affection or devotion toward someone, often without receiving the same in return.",
+        alternatives: ["devoted", "submissive"]
+      },
+      {
+        id: 82,
+        slang: "Stan",
+        precise: "To be an extremely devoted or enthusiastic fan of someone or something.",
+        alternatives: ["admire", "idolize"]
+      },
+      {
+        id: 83,
+        slang: "Gatekeep",
+        precise: "To deliberately keep information, recommendations, or resources from others.",
+        alternatives: ["withhold", "restrict"]
+      },
+      {
+        id: 84,
+        slang: "Touch Grass",
+        precise: "To step away from the internet and reconnect with real life.",
+        alternatives: ["disconnect", "socialize"]
+      },
+      {
+        id: 85,
+        slang: "Rent Free",
+        precise: "When someone or something stays constantly on your mind without effort.",
+        alternatives: ["persist", "linger"]
+      },
+      {
+        id: 86,
+        slang: "Main Character",
+        precise: "Someone who acts as if they're the central figure in their own story.",
+        alternatives: ["self-centered", "confident"]
+      },
+      {
+        id: 87,
+        slang: "Side Quest",
+        precise: "An unexpected activity or distraction that takes you away from your original plans.",
+        alternatives: ["detour", "distraction"]
+      },
+      {
+        id: 88,
+        slang: "It's Giving",
+        precise: "Used to describe the impression, energy, or aesthetic something strongly suggests.",
+        alternatives: ["evokes", "resembles"]
+      },
+      {
+        id: 89,
+        slang: "Standing on Business",
+        precise: "Taking responsibility for your words, decisions, or actions and following through.",
+        alternatives: ["accountable", "assertive"]
+      },
+      {
+        id: 90,
+        slang: "Out of Pocket",
+        precise: "Acting or saying something inappropriate, unexpected, or completely out of line.",
+        alternatives: ["inappropriate", "outrageous"]
+      },
+      {
+        id: 91,
+        slang: "BFFR",
+        precise: "Short for \"be fucking for real,\" used to tell someone to be serious or stop being ridiculous.",
+        alternatives: ["seriously", "realistically"]
+      },
+      {
+        id: 92,
+        slang: "IYKYK",
+        precise: "Short for \"if you know, you know,\" referring to an inside joke or shared experience.",
+        alternatives: ["exclusive", "familiar"]
+      },
+      {
+        id: 93,
+        slang: "ONG",
+        precise: "Short for \"on God,\" used to emphasize that something is true or that you're being serious.",
+        alternatives: ["sincerely", "genuinely"]
+      },
+      {
+        id: 94,
+        slang: "ICL",
+        precise: "Short for \"I can't lie,\" used before sharing an honest opinion or admission.",
+        alternatives: ["honestly", "frankly"]
+      },
+      {
+        id: 95,
+        slang: "W",
+        precise: "Short for \"win,\" used to celebrate something positive or successful.",
+        alternatives: ["success", "victory"]
+      },
+      {
+        id: 96,
+        slang: "L",
+        precise: "Short for \"loss,\" used to describe a failure, mistake, or disappointing outcome.",
+        alternatives: ["failure", "setback"]
+      },
+      {
+        id: 97,
+        slang: "Slaps",
+        precise: "Something that is exceptionally good, especially music that sounds amazing.",
+        alternatives: ["outstanding", "enjoyable"]
+      },
+      {
+        id: 98,
+        slang: "Bop",
+        precise: "A catchy, enjoyable song that makes you want to listen repeatedly.",
+        alternatives: ["catchy", "enjoyable"]
+      },
+      {
+        id: 99,
+        slang: "Pookie",
+        precise: "An affectionate nickname for someone you love or find adorable.",
+        alternatives: ["sweetheart", "darling"]
+      },
+      {
+        id: 100,
+        slang: "Twin",
+        precise: "A casual way to refer to a close friend who shares your personality or interests.",
+        alternatives: ["companion", "kindred"]
+      },
+      {
+        id: 101,
+        slang: "Tuff",
+        precise: "Something impressive, cool, or particularly appealing.",
+        alternatives: ["impressive", "stylish"]
+      },
+      {
+        id: 102,
+        slang: "Flex",
+        precise: "To show off your achievements, possessions, or abilities.",
+        alternatives: ["boast", "flaunt"]
+      },
+      {
+        id: 103,
+        slang: "Finna",
+        precise: "A casual contraction of \"fixing to,\" meaning about to do something.",
+        alternatives: ["preparing", "intending"]
+      },
+      {
+        id: 104,
+        slang: "Periodt",
+        precise: "An emphatic way to end a statement and show that there's nothing more to discuss.",
+        alternatives: ["absolutely", "definitively"]
+      },
+      {
+        id: 105,
+        slang: "I'm Weak",
+        precise: "An exaggerated expression used when something is extremely funny.",
+        alternatives: ["amused", "hysterical"]
+      },
+      {
+        id: 106,
+        slang: "Sheesh",
+        precise: "An expression of surprise, admiration, or disbelief, often in reaction to something impressive.",
+        alternatives: ["astonishment", "admiration"]
       }
     ];
 
@@ -1763,28 +2159,52 @@
       return bubble;
     }
 
-    // 1) 버블들의 너비를 재서 박스 너비에 맞게 줄을 나눔 (처음 모습은 예전과 같음)
+    // 1) 버블들의 너비를 재서 줄을 나눔
+    //    같은 버블이 화면에 두 번 보이지 않도록:
+    //    - 줄 하나의 길이를 박스 너비의 2배 이상으로 (좌우 반복 간격이 넓어짐)
+    //    - 줄은 최소 7개 이상으로 (위아래 반복 간격이 박스 높이보다 커짐)
     function buildRows() {
       const boxWidth = slangContainer.clientWidth;
-      rows = [];
-      let current = { bubbles: [], width: 0 };
 
+      // 먼저 모든 버블의 너비를 측정
+      const measured = [];
+      let totalWidth = 0;
       dictionaryData.forEach((item) => {
-        // 화면 밖에 잠깐 그려서 너비 측정
         const temp = createBubble(item);
         temp.style.visibility = 'hidden';
         slangContainer.appendChild(temp);
         const width = temp.offsetWidth;
         temp.remove();
+        measured.push({ item: item, width: width });
+        totalWidth += width + GAP;
+      });
 
-        if (current.bubbles.length > 0 && current.width + width > boxWidth) {
+      // 줄 개수와 줄 하나의 목표 길이 정하기
+      const rowCount = Math.max(7, Math.floor(totalWidth / (boxWidth * 2)));
+      const targetWidth = totalWidth / rowCount;
+
+      // 목표 길이를 넘을 때까지 버블을 순서대로 채우고 다음 줄로
+      rows = [];
+      let current = { bubbles: [], width: 0 };
+      measured.forEach((b) => {
+        current.bubbles.push(b);
+        current.width += b.width + GAP; // 줄 길이 = 버블 너비 + 간격 (반복될 때 간격 유지)
+        if (current.width >= targetWidth) {
           rows.push(current);
           current = { bubbles: [], width: 0 };
         }
-        current.bubbles.push({ item: item, width: width });
-        current.width += width + GAP; // 줄 길이 = 버블 너비 + 간격 (반복될 때 간격 유지)
       });
-      if (current.bubbles.length > 0) rows.push(current);
+
+      // 마지막에 남은 버블이 너무 적으면 바로 윗줄에 합침 (짧은 줄은 같은 버블이 붙어 보임)
+      if (current.bubbles.length > 0) {
+        if (rows.length > 0 && current.width < targetWidth * 0.7) {
+          const lastRow = rows[rows.length - 1];
+          lastRow.bubbles = lastRow.bubbles.concat(current.bubbles);
+          lastRow.width += current.width;
+        } else {
+          rows.push(current);
+        }
+      }
     }
 
     // 2) 지금 보이는 영역만큼 버블을 그림 (줄은 위아래로, 각 줄은 좌우로 반복)
