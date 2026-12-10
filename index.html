@@ -2493,25 +2493,32 @@
       submittedSlangs = [];
     }
 
-    // 하나씩 맨 앞에 끼워 넣으면, 가장 최근에 추가한 것이 맨 왼쪽 위에 오게 됨
+    // - 방금 submit한 새 버블: 이번에 처음 들어왔을 때만 맨 왼쪽 위에서 빛남
+    // - 이미 한 번 보여준 버블: 다음부터는 기본 슬랭들 맨 뒤로 (Delulu가 다시 맨 왼쪽 위)
     submittedSlangs.forEach((saved, index) => {
-      dictionaryData.unshift({
+      const item = {
         id: 100000 + index,          // 기본 슬랭(1~106)과 겹치지 않는 번호
         slang: saved.slang,
         precise: saved.precise,
         alternatives: saved.alternatives,
-        isNew: saved.isNew,
-        savedIndex: index
-      });
+        isNew: saved.isNew
+      };
+      if (saved.isNew) {
+        dictionaryData.unshift(item); // 맨 앞 (가장 최근 것이 맨 왼쪽 위)
+      } else {
+        dictionaryData.push(item);    // 맨 뒤
+      }
+      saved.isNew = false;            // 한 번 보여줬으니 다음부터는 새 버블이 아님
     });
 
-    // 새 버블을 한 번 눌러보면 빛나는 효과를 끄고 저장
+    // 바뀐 상태 저장 -> 새로고침하면 새 버블은 뒤로 이동
+    try {
+      localStorage.setItem('submittedSlangs', JSON.stringify(submittedSlangs));
+    } catch (error) {}
+
+    // 새 버블을 눌러보면 빛나는 효과 끄기
     function markAsSeen(item) {
       item.isNew = false;
-      submittedSlangs[item.savedIndex].isNew = false;
-      try {
-        localStorage.setItem('submittedSlangs', JSON.stringify(submittedSlangs));
-      } catch (error) {}
       document.querySelectorAll(`.slang-bubble[data-id="${item.id}"]`).forEach((b) => {
         b.classList.remove('new-glow');
       });
