@@ -210,6 +210,13 @@
       }
     }
   </style>
+  <script>
+    // 마지막으로 쓰던 색을 화면이 그려지기 전에 먼저 적용 (기본 빨간색이 잠깐 보이는 것 방지)
+    try {
+      const savedColor = sessionStorage.getItem('themeColor');
+      if (savedColor) document.documentElement.style.setProperty('--fg-color', savedColor);
+    } catch (error) {}
+  </script>
 </head>
 <body>
 
@@ -259,11 +266,19 @@
       "#a200ff",
       "#2424ff"
     ];
+    // 저장된 색(다른 페이지에서 마지막으로 쓰던 색)에서 이어서 시작
     let colorIndex = 0;
+    try {
+      colorIndex = Math.max(0, THEME_COLORS.indexOf(sessionStorage.getItem('themeColor')));
+    } catch (error) {}
 
     function cycleThemeColor() {
       colorIndex = (colorIndex + 1) % THEME_COLORS.length;
       document.documentElement.style.setProperty('--fg-color', THEME_COLORS[colorIndex]);
+      // 바뀐 색 저장 -> 다른 페이지로 가도 같은 색
+      try {
+        sessionStorage.setItem('themeColor', THEME_COLORS[colorIndex]);
+      } catch (error) {}
     }
 
     function spawnParticles(rect) {
@@ -299,6 +314,13 @@
         setTimeout(() => particle.remove(), 500);
       }
     }
+
+    // 메뉴에서 다른 페이지를 누르면 색을 바꾸고 이동 (입력하거나 Submit 눌러서는 안 바뀜)
+    document.querySelectorAll('.top-nav-item').forEach((link) => {
+      link.addEventListener('click', () => {
+        cycleThemeColor();
+      });
+    });
 
     const logoBoxes = document.querySelectorAll('.logo-box');
     const logoTimers = new WeakMap();
