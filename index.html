@@ -475,6 +475,66 @@
       return audioCtx;
     }
 
+    // --- 사운드 도우미 함수 ---
+    // 음 하나를 정해진 시간에 재생 (freq: 주파수, start: 시작 시간, dur: 길이)
+    function playTone(freq, start, dur, type = 'sine', volume = 0.08) {
+      const ctx = getAudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.02);
+    }
+
+    // 한 음에서 다른 음으로 미끄러지듯 이동
+    function playSlide(fromFreq, toFreq, start, dur, type = 'sine', volume = 0.08) {
+      const ctx = getAudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(fromFreq, start);
+      osc.frequency.exponentialRampToValueAtTime(toFreq, start + dur);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.02);
+    }
+
+    // 지지직 하는 노이즈 소리
+    function playNoise(start, dur, volume = 0.08) {
+      const ctx = getAudioContext();
+      const length = Math.floor(ctx.sampleRate * dur);
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1; // -1 ~ 1 사이 랜덤 값
+      }
+
+      const noise = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      noise.buffer = buffer;
+
+      gain.gain.setValueAtTime(volume, start);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+      noise.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(start);
+    }
+
     function playBubbleSound(isActivating, id) {
       const ctx = getAudioContext();
       if (!ctx) return;
@@ -485,89 +545,168 @@
         // 1. Delulu: 몽환적으로 올라가는 반짝이 아르페지오 차임벨 (C5 -> E5 -> G5 -> B5 -> D6)
         if (id === 1) {
           const notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
-          notes.forEach((freq, idx) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now + idx * 0.055);
-
-            gain.gain.setValueAtTime(0.0001, now + idx * 0.055);
-            gain.gain.exponentialRampToValueAtTime(0.075, now + idx * 0.055 + 0.015);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.055 + 0.45);
-
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now + idx * 0.055);
-            osc.stop(now + idx * 0.055 + 0.47);
+          notes.forEach((freq, i) => {
+            playTone(freq, now + i * 0.055, 0.45, 'sine', 0.075);
           });
           return;
         }
 
-        // 2. Sus: 의심스러운 느낌의 낮고 미끄러지는 미스터리 톤 (B3 -> F3 트라이톤)
+        // 2. Sus: 의심스럽게 미끄러지는 미스터리 트라이톤 (B3 -> F3)
         if (id === 2) {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(246.94, now); // B3
-          osc.frequency.linearRampToValueAtTime(220.0, now + 0.14);
-          osc.frequency.exponentialRampToValueAtTime(174.61, now + 0.38); // F3 (tritone)
-
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(0.11, now + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
-
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.44);
+          playSlide(246.94, 174.61, now, 0.4, 'triangle', 0.11);
           return;
         }
 
         // 3. Mid: 기운 빠지는 평탄하고 심드렁한 2음 (E4 -> D4)
         if (id === 3) {
-          const notes = [
-            { freq: 329.63, delay: 0, dur: 0.16 },   // E4
-            { freq: 293.66, delay: 0.16, dur: 0.24 } // D4
-          ];
-          notes.forEach((n) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(n.freq, now + n.delay);
+          playTone(329.63, now, 0.16);
+          playTone(293.66, now + 0.16, 0.24);
+          return;
+        }
 
-            gain.gain.setValueAtTime(0.0001, now + n.delay);
-            gain.gain.exponentialRampToValueAtTime(0.08, now + n.delay + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + n.delay + n.dur);
+        // 4. Bet: 경쾌하고 단호한 확인 2단 비프음 (C5 -> G5)
+        if (id === 4) {
+          playTone(523.25, now, 0.085, 'triangle', 0.11);
+          playTone(783.99, now + 0.075, 0.15, 'triangle', 0.11);
+          return;
+        }
 
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now + n.delay);
-            osc.stop(now + n.delay + n.dur + 0.02);
+        // 5. Salty: 찌릿하게 쏘는 날카로운 톱니파 버즈음 (A3 -> G#3)
+        if (id === 5) {
+          playSlide(220.0, 207.65, now, 0.25, 'sawtooth', 0.06);
+          return;
+        }
+
+        // 6. Cap: 거짓말을 잡아내는 게임쇼 오답 부저 (F3 -> D#3)
+        if (id === 6) {
+          playTone(174.61, now, 0.18, 'square', 0.06);
+          playTone(155.56, now + 0.18, 0.3, 'square', 0.06);
+          return;
+        }
+
+        // 7. Ick: 순간 정떨어지며 뚝 떨어지는 다운 슬라이드 (G5 -> A3)
+        if (id === 7) {
+          playSlide(783.99, 220.0, now, 0.22, 'triangle', 0.1);
+          return;
+        }
+
+        // 8. Tweaking: 정신없이 흔들리는 빠른 주파수 진동/글리치음
+        if (id === 8) {
+          for (let i = 0; i < 12; i++) {
+            const freq = i % 2 === 0 ? 600 : 900; // 두 음을 빠르게 번갈아 재생
+            playTone(freq, now + i * 0.025, 0.03, 'square', 0.04);
+          }
+          return;
+        }
+
+        // 9. Cooked: 기운이 쭉 빠지며 바닥으로 가라앉는 저음 드롭 (D3 -> G2)
+        if (id === 9) {
+          playSlide(146.83, 98.0, now, 0.5, 'triangle', 0.12);
+          return;
+        }
+
+        // 10. Lock in: 집중 모드로 전환되는 단단한 3단 파워업 비프음 (A4 -> C#5 -> E5)
+        if (id === 10) {
+          const notes = [440.0, 554.37, 659.25];
+          notes.forEach((freq, i) => {
+            playTone(freq, now + i * 0.08, 0.1, 'square', 0.05);
           });
           return;
         }
 
-        // 4. Bet: 경쾌하고 단호한 확인 비프음 (C5 -> G5)
-        if (id === 4) {
-          const notes = [
-            { freq: 523.25, delay: 0, dur: 0.085 },    // C5
-            { freq: 783.99, delay: 0.075, dur: 0.15 }  // G5
-          ];
-          notes.forEach((n) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(n.freq, now + n.delay);
+        // 11. Chopped: 싹둑 잘려나가는 듯한 짧고 묵직한 스타카토 2타음
+        if (id === 11) {
+          playTone(130.81, now, 0.06, 'square', 0.08);
+          playTone(130.81, now + 0.1, 0.06, 'square', 0.08);
+          return;
+        }
 
-            gain.gain.setValueAtTime(0.0001, now + n.delay);
-            gain.gain.exponentialRampToValueAtTime(0.11, now + n.delay + 0.01);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + n.delay + n.dur);
+        // 12. Maxxing: 게이지가 끝까지 차오르며 뻗어 나가는 신스 라이저 (C4 -> C6)
+        if (id === 12) {
+          playSlide(261.63, 1046.5, now, 0.5, 'sawtooth', 0.05);
+          return;
+        }
 
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now + n.delay);
-            osc.stop(now + n.delay + n.dur + 0.02);
+        // 13. Lowkey: 티 안 나게 조용히 속삭이는 낮고 부드러운 울림 (D4)
+        if (id === 13) {
+          playTone(293.66, now, 0.5, 'sine', 0.04);
+          return;
+        }
+
+        // 14. Brainrot: 머릿속을 맴도는 기묘한 8비트 루프 비프음 (E5 -> C5 -> E5 -> G4)
+        if (id === 14) {
+          const notes = [659.25, 523.25, 659.25, 392.0];
+          notes.forEach((freq, i) => {
+            playTone(freq, now + i * 0.09, 0.08, 'square', 0.05);
           });
+          return;
+        }
+
+        // 15. Ragebait: 신경을 긁는 불협화음 경고 2단 알람 (F#4 + G4)
+        if (id === 15) {
+          for (let i = 0; i < 2; i++) {
+            const start = now + i * 0.18;
+            playTone(369.99, start, 0.14, 'square', 0.04); // F#4
+            playTone(392.0, start, 0.14, 'square', 0.04);  // G4 (동시에 재생)
+          }
+          return;
+        }
+
+        // 16. Ghosted: 점점 멀어지며 에코처럼 희미해지는 페이드아웃 3연음
+        if (id === 16) {
+          const volumes = [0.08, 0.04, 0.015];
+          volumes.forEach((vol, i) => {
+            playTone(659.25, now + i * 0.15, 0.2, 'sine', vol);
+          });
+          return;
+        }
+
+        // 17. Fr: 고개를 끄덕이듯 진심이 담긴 맑고 따뜻한 2화음 (G4 -> B4)
+        if (id === 17) {
+          playTone(392.0, now, 0.35, 'triangle', 0.08);
+          playTone(493.88, now + 0.1, 0.35, 'triangle', 0.08);
+          return;
+        }
+
+        // 18. IDK: 어깨를 으쓱하며 되묻는 듯 끝이 올라가는 물음표 톤 (D4 -> G4)
+        if (id === 18) {
+          playSlide(293.66, 392.0, now, 0.3, 'triangle', 0.09);
+          return;
+        }
+
+        // 19. IKR: 맞장구치며 반갑게 반응하는 경쾌한 하이 2연타 (A5 -> A5)
+        if (id === 19) {
+          playTone(880.0, now, 0.07, 'triangle', 0.08);
+          playTone(880.0, now + 0.1, 0.1, 'triangle', 0.08);
+          return;
+        }
+
+        // 20. TBH: 솔직하게 털어놓기 전 툭 던지는 담백한 중음 톤 (F4 -> A4)
+        if (id === 20) {
+          playTone(349.23, now, 0.12);
+          playTone(440.0, now + 0.12, 0.18);
+          return;
+        }
+
+        // 21. Unhinged: 어디로 튈지 모르게 불규칙하게 튀어 오르는 랜덤 피치 4연음
+        if (id === 21) {
+          for (let i = 0; i < 4; i++) {
+            const freq = 300 + Math.random() * 900; // 300 ~ 1200Hz 사이 랜덤
+            playTone(freq, now + i * 0.07, 0.07, 'square', 0.05);
+          }
+          return;
+        }
+
+        // 22. Crashout: 감정이 폭발하며 무너져 내리는 노이즈 + 하강 크래시 사운드
+        if (id === 22) {
+          playNoise(now, 0.4, 0.08);
+          playSlide(600, 60, now, 0.5, 'sawtooth', 0.07);
+          return;
+        }
+
+        // 23. Nonchalant: 무심하게 툭 던지는 건조하고 짧은 하이 틱(tick) 소리
+        if (id === 23) {
+          playTone(2000, now, 0.03, 'square', 0.04);
           return;
         }
       }
